@@ -1,5 +1,5 @@
 {
-  "extends": "@web-starter/config/typescript/base",
+  "extends": "@planr/config/typescript/base",
   "compilerOptions": {
     "noEmit": true,
     "rootDir": "./src"

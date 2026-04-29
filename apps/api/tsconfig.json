@@ -1,5 +1,5 @@
 {
-  "extends": "@web-starter/config/typescript/nestjs",
+  "extends": "@planr/config/typescript/nestjs",
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",

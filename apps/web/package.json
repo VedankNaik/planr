@@ -1,5 +1,5 @@
 {
-  "name": "@web-starter/web",
+  "name": "@planr/web",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,7 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@web-starter/types": "workspace:*",
+    "@planr/types": "workspace:*",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },
@@ -25,7 +25,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
-    "@web-starter/config": "workspace:*",
+    "@planr/config": "workspace:*",
     "eslint": "^10.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
