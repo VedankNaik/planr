@@ -1,0 +1,30 @@
+{
+  "name": "web-starter",
+  "version": "0.0.",
+  "private": true,
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
+    "rename": "node scripts/rename.mjs",
+    "prepare": "husky"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.3",
+    "turbo": "^2.9.6"
+  },
+  "lint-staged": {
+    "**/*.{ts,tsx,js}": [
+      "pnpm exec prettier --write"
+    ],
+    "**/*.{json,md}": [
+      "pnpm exec prettier --write"
+    ]
+  }
+}

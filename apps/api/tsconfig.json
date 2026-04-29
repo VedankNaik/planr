@@ -1,0 +1,12 @@
+{
+  "extends": "@web-starter/config/typescript/nestjs",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "incremental": true,
+    "sourceMap": true,
+    "types": ["node", "jest"]
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "test"]
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "@web-starter/config/typescript/nestjs",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "./src",
+    "types": ["node"]
+  },
+  "include": ["src", "drizzle.config.ts"]
+}
