@@ -157,7 +157,28 @@ _app/                     Authenticated app layout (sidebar + nav)
 
 ## Installed Skills
 
-Detailed best-practice rule sets are in `.agents/skills/`. Read relevant rules before implementing each domain.
+Detailed best-practice rule sets are in `.agents/skills/`. **Before implementing any code, read the SKILL.md for the relevant domain below, then read the matching convention file for Planr-specific overrides.**
+
+### Auto-load rules
+
+| When you are about to...                            | Read this first                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Write any NestJS module, service, controller, guard | `.agents/skills/nestjs-best-practices/SKILL.md`                                       |
+| Implement auth (Tasks 6-7)                          | `.agents/skills/better-auth-best-practices/SKILL.md`                                  |
+| Implement job queues (Task 18)                      | `.agents/skills/bullmq-specialist/SKILL.md`                                           |
+| Implement ElectricSQL sync (Task 21)                | `.agents/skills/electricsql/SKILL.md` + `.agents/skills/local-first/SKILL.md`         |
+| Implement TanStack DB collections (Task 22)         | `.agents/skills/tanstack-db/SKILL.md`                                                 |
+| Implement routing (Task 23)                         | `.agents/skills/tanstack-router/SKILL.md`                                             |
+| Implement API queries / mutations (Task 24)         | `.agents/skills/tanstack-query/SKILL.md`                                              |
+| Build any UI component                              | `.agents/skills/ui-ux-pro-max/SKILL.md`                                               |
+| Set up design system / Tailwind (Task 26)           | `.agents/skills/tailwind-design-system/SKILL.md` + `.agents/skills/shadcn/SKILL.md`   |
+| Build forms (Task 27+)                              | `.agents/skills/tanstack-form/SKILL.md`                                               |
+| Build rich text editor (Task 31)                    | `.agents/skills/tiptap/SKILL.md`                                                      |
+| Build data tables (Task 32)                         | `.agents/skills/tanstack-table/SKILL.md` + `.agents/skills/tanstack-virtual/SKILL.md` |
+| Write E2E tests (Task 42)                           | `.agents/skills/playwright-best-practices/SKILL.md`                                   |
+| Deploy (Task 44)                                    | `.agents/skills/deploy-to-vercel/SKILL.md`                                            |
+| Touch Turborepo config / pipelines                  | `.agents/skills/turborepo/SKILL.md`                                                   |
+| Implement debounce / throttle / auto-save           | `.agents/skills/tanstack-pacer/SKILL.md`                                              |
 
 | Skill                         | Path                                          | Use when                                                       |
 | ----------------------------- | --------------------------------------------- | -------------------------------------------------------------- |
