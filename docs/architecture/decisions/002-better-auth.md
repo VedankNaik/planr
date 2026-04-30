@@ -54,7 +54,7 @@ The `AuthGuard` in `apps/api/src/common/guards/` verifies the session cookie on 
 **Negative:**
 
 - Better Auth is newer than Passport.js; community resources are sparser
-- Session storage in the database adds a DB query per request for session validation (mitigated by caching at the middleware level)
+- Session storage in the database adds a DB query per request for session validation — one DB lookup per request
 - Customising Beyond what the library provides (e.g., SSO/SAML for enterprise) will require either a plugin or custom extension
 
 **Guidance:**
