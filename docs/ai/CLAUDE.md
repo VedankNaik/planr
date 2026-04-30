@@ -155,6 +155,55 @@ _app/                     Authenticated app layout (sidebar + nav)
 
 ---
 
+## Installed Skills
+
+Detailed best-practice rule sets are in `.agents/skills/`. Read relevant rules before implementing each domain.
+
+| Skill                         | Path                                          | Use when                                                       |
+| ----------------------------- | --------------------------------------------- | -------------------------------------------------------------- |
+| `nestjs-best-practices`       | `.agents/skills/nestjs-best-practices/`       | Writing any NestJS module, service, controller, guard          |
+| `better-auth-best-practices`  | `.agents/skills/better-auth-best-practices/`  | Tasks 6-7: auth config, sessions, OAuth, plugins               |
+| `bullmq-specialist`           | `.agents/skills/bullmq-specialist/`           | Task 18: job queues, workers, Redis                            |
+| `electricsql`                 | `.agents/skills/electricsql/`                 | Task 21: Electric sync configuration                           |
+| `local-first`                 | `.agents/skills/local-first/`                 | Tasks 21-22: local-first architecture patterns                 |
+| `tanstack-router`             | `.agents/skills/tanstack-router/`             | Task 23: file-based routing, loaders, guards                   |
+| `tanstack-query`              | `.agents/skills/tanstack-query/`              | Task 24: server state, mutations, cache invalidation           |
+| `tanstack-db`                 | `.agents/skills/tanstack-db/`                 | Task 22: collections, live queries, optimistic mutations       |
+| `tanstack-form`               | `.agents/skills/tanstack-form/`               | Task 27: form state, Zod validation                            |
+| `tanstack-table`              | `.agents/skills/tanstack-table/`              | Task 32: list view, virtual rows, column defs                  |
+| `tanstack-virtual`            | `.agents/skills/tanstack-virtual/`            | Tasks 30-32: virtualised lists, kanban columns, activity feeds |
+| `tanstack-pacer`              | `.agents/skills/tanstack-pacer/`              | Debounce/throttle patterns (auto-save, search)                 |
+| `tanstack-ranger`             | `.agents/skills/tanstack-ranger/`             | Range inputs (date pickers, sliders)                           |
+| `shadcn`                      | `.agents/skills/shadcn/`                      | Task 26+: component usage, composition                         |
+| `tailwind-design-system`      | `.agents/skills/tailwind-design-system/`      | Task 26: design tokens, CSS variables, dark mode               |
+| `ui-ux-pro-max`               | `.agents/skills/ui-ux-pro-max/`               | Tasks 27-38: UI design, layout, accessibility                  |
+| `tiptap`                      | `.agents/skills/tiptap/`                      | Task 31: rich text editor, extensions, @mentions               |
+| `playwright-best-practices`   | `.agents/skills/playwright-best-practices/`   | Task 42: E2E tests, POM, CI config                             |
+| `playwright-cli`              | `.agents/skills/playwright-cli/`              | Task 42: browser automation, test debugging                    |
+| `deploy-to-vercel`            | `.agents/skills/deploy-to-vercel/`            | Task 44: frontend deployment                                   |
+| `vercel-react-best-practices` | `.agents/skills/vercel-react-best-practices/` | React performance, bundle optimization                         |
+| `vercel-composition-patterns` | `.agents/skills/vercel-composition-patterns/` | Component composition patterns                                 |
+| `turborepo`                   | `.agents/skills/turborepo/`                   | Monorepo pipeline, caching, task config                        |
+
+---
+
+## Conventions
+
+Convention files in `docs/ai/conventions/` contain **Planr-specific rules and deviations only** — not general best practices (those live in `.agents/skills/`). Read the relevant skill first, then the convention file for project-specific overrides.
+
+| File                                       | Skill reference                       | Contains                                                                                                                                    |
+| ------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [typescript.md](conventions/typescript.md) | —                                     | Type sources, strict rules                                                                                                                  |
+| [nestjs.md](conventions/nestjs.md)         | `nestjs-best-practices`               | No repo pattern, Zod not class-validator, Better Auth not JWT                                                                               |
+| [drizzle.md](conventions/drizzle.md)       | —                                     | Schema layout, indexing, migrations, query patterns                                                                                         |
+| [ts-rest.md](conventions/ts-rest.md)       | —                                     | Contract patterns, NestJS binding, frontend client                                                                                          |
+| [tanstack.md](conventions/tanstack.md)     | `tanstack-router/query/db/form/table` | DB vs Query decision, route structure, store slices                                                                                         |
+| testing                                    | `playwright-best-practices` skill     | File locations: unit tests next to source, E2E in `apps/web/e2e/`. Each test creates own workspace via API. Run against local Docker stack. |
+| [code-style.md](conventions/code-style.md) | —                                     | Prettier, ESLint, naming                                                                                                                    |
+| [git.md](conventions/git.md)               | —                                     | Commit format, branch naming                                                                                                                |
+
+---
+
 ## Important Patterns
 
 ### NestJS Module Pattern
