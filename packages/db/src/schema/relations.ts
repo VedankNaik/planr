@@ -1,6 +1,13 @@
 import { relations } from "drizzle-orm";
 import { activities } from "./activities";
 import { auditLogs } from "./audit";
+import {
+  accounts,
+  organizationInvitations,
+  organizationMembers,
+  organizations,
+  sessions,
+} from "./auth";
 import { comments } from "./comments";
 import { cycleIssues, cycles } from "./cycles";
 import { fileAttachments } from "./files";
@@ -13,9 +20,55 @@ import { savedViews } from "./views";
 import { webhookDeliveries, webhookEndpoints } from "./webhooks";
 import { workspaceMembers, workspaces } from "./workspaces";
 
+// ─── Better Auth Relations ────────────────────────────────────────────────────
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, { fields: [sessions.userId], references: [users.id] }),
+}));
+
+export const accountsRelations = relations(accounts, ({ one }) => ({
+  user: one(users, { fields: [accounts.userId], references: [users.id] }),
+}));
+
+export const organizationsRelations = relations(organizations, ({ many }) => ({
+  members: many(organizationMembers),
+  invitations: many(organizationInvitations),
+}));
+
+export const organizationMembersRelations = relations(
+  organizationMembers,
+  ({ one }) => ({
+    organization: one(organizations, {
+      fields: [organizationMembers.organizationId],
+      references: [organizations.id],
+    }),
+    user: one(users, {
+      fields: [organizationMembers.userId],
+      references: [users.id],
+    }),
+  }),
+);
+
+export const organizationInvitationsRelations = relations(
+  organizationInvitations,
+  ({ one }) => ({
+    organization: one(organizations, {
+      fields: [organizationInvitations.organizationId],
+      references: [organizations.id],
+    }),
+    inviter: one(users, {
+      fields: [organizationInvitations.inviterId],
+      references: [users.id],
+    }),
+  }),
+);
+
 // ─── Users ───────────────────────────────────────────────────────────────────
 
 export const usersRelations = relations(users, ({ many }) => ({
+  sessions: many(sessions),
+  accounts: many(accounts),
+  organizationMemberships: many(organizationMembers),
   workspaceMemberships: many(workspaceMembers),
   projectMemberships: many(projectMembers),
   assignedIssues: many(issues, { relationName: "assignee" }),

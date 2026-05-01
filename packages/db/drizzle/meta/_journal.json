@@ -5,8 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1777561977570,
-      "tag": "0000_flippant_speed_demon",
+      "when": 1777624804095,
+      "tag": "0000_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1777624841374,
+      "tag": "0001_better-auth",
       "breakpoints": true
     }
   ]
