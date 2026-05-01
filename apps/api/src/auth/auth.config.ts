@@ -10,7 +10,7 @@ import {
 } from "@planr/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { organization } from "better-auth/plugins";
+import { organization } from "better-auth/plugins/organization";
 
 // ─── Learning: What is this file? ────────────────────────────────────────────
 //
@@ -75,9 +75,9 @@ export function createAuth(config: AuthConfig) {
     }),
 
     advanced: {
-      // Our schema uses UUID columns everywhere. By default BA generates nanoid
-      // strings — we override to generate proper UUIDs so FK types stay consistent.
-      generateId: () => crypto.randomUUID(),
+      // Our schema uses UUID columns everywhere. BA's built-in "uuid" mode uses
+      // crypto.randomUUID() internally — cleaner than a manual lambda.
+      generateId: "uuid",
 
       defaultCookieAttributes: {
         sameSite: "lax",
