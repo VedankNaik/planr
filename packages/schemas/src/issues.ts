@@ -17,7 +17,7 @@ export const IssueSchema = z.object({
   sequenceNumber: z.int(),
   title: z.string(),
   description: z.string().nullable(),
-  stateId: z.uuid(),
+  stateId: z.uuid().nullable(),
   priority: IssuePriorityEnum,
   assigneeId: z.uuid().nullable(),
   createdBy: z.uuid(),

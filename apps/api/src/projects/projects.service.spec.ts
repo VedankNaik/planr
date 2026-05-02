@@ -105,8 +105,10 @@ describe("ProjectsService", () => {
         name: "Alpha",
         identifier: "ALF",
         description: null,
+        logoUrl: null,
         status: "active",
         createdAt: now,
+        updatedAt: now,
       };
 
       mockDb.select
@@ -160,8 +162,10 @@ describe("ProjectsService", () => {
         name: "Planr",
         identifier: "PLN",
         description: null,
+        logoUrl: null,
         status: "active",
         createdAt: now,
+        updatedAt: now,
       };
 
       mockDb.select
@@ -223,8 +227,10 @@ describe("ProjectsService", () => {
         name: "Planr",
         identifier: "PLN",
         description: "A PM app",
+        logoUrl: null,
         status: "active",
         createdAt: now,
+        updatedAt: now,
       };
 
       mockDb.select
@@ -253,8 +259,10 @@ describe("ProjectsService", () => {
         name: "Renamed",
         identifier: "PLN",
         description: null,
+        logoUrl: null,
         status: "active",
         createdAt: now,
+        updatedAt: now,
       };
 
       mockDb.select
@@ -292,8 +300,10 @@ describe("ProjectsService", () => {
         name: "Planr",
         identifier: "PLN",
         description: null,
+        logoUrl: null,
         status: "active",
         createdAt: now,
+        updatedAt: now,
       };
 
       mockDb.select
@@ -333,6 +343,7 @@ describe("ProjectsService", () => {
           color: "#95a5a6",
           type: "backlog",
           position: 0,
+          isDefault: false,
         },
         {
           id: "s-2",
@@ -341,6 +352,7 @@ describe("ProjectsService", () => {
           color: "#3498db",
           type: "unstarted",
           position: 1,
+          isDefault: false,
         },
       ];
 
@@ -354,8 +366,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         )
@@ -379,6 +393,7 @@ describe("ProjectsService", () => {
         color: "#9b59b6",
         type: "started",
         position: 5,
+        isDefault: false,
       };
 
       mockDb.select
@@ -391,8 +406,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         );
@@ -423,6 +440,7 @@ describe("ProjectsService", () => {
         color: "#9b59b6",
         type: "started",
         position: 5,
+        isDefault: false,
       };
 
       mockDb.select
@@ -435,8 +453,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         )
@@ -468,8 +488,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         )
@@ -488,6 +510,7 @@ describe("ProjectsService", () => {
         color: "#9b59b6",
         type: "started",
         position: 2,
+        isDefault: false,
       };
 
       mockDb.select
@@ -500,8 +523,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         )
@@ -531,8 +556,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         )
@@ -554,8 +581,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         )
@@ -573,18 +602,21 @@ describe("ProjectsService", () => {
 
   describe("listMembers", () => {
     it("returns serialized members", async () => {
+      const memberJoinedAt = new Date();
       const fakeMembers = [
         {
           id: "pm-1",
           projectId: "proj-1",
           userId: "user-1",
           role: "admin",
+          joinedAt: memberJoinedAt,
         },
         {
           id: "pm-2",
           projectId: "proj-1",
           userId: "user-2",
           role: "owner",
+          joinedAt: memberJoinedAt,
         },
       ];
 
@@ -598,8 +630,10 @@ describe("ProjectsService", () => {
               name: "P",
               identifier: "P",
               description: null,
+              logoUrl: null,
               status: "active",
               createdAt: new Date(),
+              updatedAt: new Date(),
             },
           ]),
         )
@@ -623,6 +657,7 @@ describe("ProjectsService", () => {
         {
           id: "lbl-1",
           workspaceId: "ws-1",
+          projectId: null,
           name: "Bug",
           color: "#e74c3c",
         },
@@ -653,6 +688,7 @@ describe("ProjectsService", () => {
       const fakeLabel = {
         id: "lbl-new",
         workspaceId: "ws-1",
+        projectId: null,
         name: "Feature",
         color: "#2ecc71",
       };

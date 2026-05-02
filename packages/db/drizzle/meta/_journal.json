@@ -15,6 +15,20 @@
       "when": 1777624841374,
       "tag": "0001_better-auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1777720933381,
+      "tag": "0002_add_completed_at_to_issues",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1777721149403,
+      "tag": "0003_add_missing_project_columns",
+      "breakpoints": true
     }
   ]
 }

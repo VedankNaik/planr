@@ -50,6 +50,7 @@ export const issues = pgTable(
     }),
     dueDate: timestamp("due_date", { withTimezone: true }),
     estimate: integer("estimate"),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
     parentId: uuid("parent_id").references((): AnyPgColumn => issues.id, {
       onDelete: "set null",
     }),

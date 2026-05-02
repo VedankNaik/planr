@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   integer,
   pgEnum,
@@ -19,6 +20,7 @@ export const projectRoleEnum = pgEnum("project_role", [
   "owner",
   "admin",
   "member",
+  "viewer",
 ]);
 export const stateTypeEnum = pgEnum("state_type", [
   "backlog",
@@ -38,10 +40,15 @@ export const projects = pgTable(
     name: text("name").notNull(),
     description: text("description"),
     identifier: text("identifier").notNull(), // e.g. "PLN"
+    logoUrl: text("logo_url"),
     status: projectStatusEnum("status").notNull().default("active"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdateFn(() => new Date()),
   },
   (t) => [
     index("projects_workspace_id_idx").on(t.workspaceId),
@@ -63,6 +70,9 @@ export const projectMembers = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     role: projectRoleEnum("role").notNull().default("member"),
+    joinedAt: timestamp("joined_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (t) => [
     index("project_members_project_id_idx").on(t.projectId),
@@ -81,6 +91,7 @@ export const states = pgTable(
     color: text("color").notNull(),
     type: stateTypeEnum("type").notNull(),
     position: integer("position").notNull().default(0),
+    isDefault: boolean("is_default").notNull().default(false),
   },
   (t) => [index("states_project_id_idx").on(t.projectId)],
 );
@@ -92,10 +103,16 @@ export const labels = pgTable(
     workspaceId: uuid("workspace_id")
       .notNull()
       .references(() => workspaces.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id").references(() => projects.id, {
+      onDelete: "cascade",
+    }),
     name: text("name").notNull(),
     color: text("color").notNull(),
   },
-  (t) => [index("labels_workspace_id_idx").on(t.workspaceId)],
+  (t) => [
+    index("labels_workspace_id_idx").on(t.workspaceId),
+    index("labels_project_id_idx").on(t.projectId),
+  ],
 );
 
 export type Project = typeof projects.$inferSelect;

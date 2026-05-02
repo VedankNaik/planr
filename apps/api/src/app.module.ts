@@ -6,9 +6,16 @@ import { AppConfigModule } from "./config/config.module";
 import { HealthController } from "./health/health.controller";
 import { WorkspacesModule } from "./workspaces/workspaces.module";
 import { ProjectsModule } from "./projects/projects.module";
+import { IssuesModule } from "./issues/issues.module";
 
 @Module({
-  imports: [AppConfigModule, AuthModule, WorkspacesModule, ProjectsModule],
+  imports: [
+    AppConfigModule,
+    AuthModule,
+    WorkspacesModule,
+    ProjectsModule,
+    IssuesModule,
+  ],
   controllers: [AppController, HealthController],
   providers: [AppService],
 })

@@ -28,13 +28,9 @@ import type {
 import { ActivityVerb } from "@planr/types";
 
 // ── Serialised DTOs ────────────────────────────────────────────────────────────
-// DB schema for projects does not yet have `logoUrl` or `updatedAt`.
-// DB schema for states does not yet have `isDefault`.
-// DB schema for labels does not yet have `projectId`.
-// DB schema for projectMembers does not yet have `joinedAt`.
-// These are serialised with sensible defaults until schema migrations add them.
-// projectRoleEnum in DB is ("owner","admin","member"); Zod schema uses
-// ("admin","member","viewer"). "owner" is mapped to "admin" at the boundary.
+// projectRoleEnum in DB includes "owner" (used by Better Auth org plugin) but
+// the Zod schema uses "admin"|"member"|"viewer". "owner" maps to "admin" at the
+// boundary so the API never exposes the internal BA role.
 
 export type ProjectDto = {
   id: string;
@@ -81,10 +77,10 @@ function serializeProject(p: Project): ProjectDto {
     name: p.name,
     identifier: p.identifier,
     description: p.description ?? null,
-    logoUrl: null, // KNOWN GAP: not in DB schema yet
+    logoUrl: p.logoUrl ?? null,
     status: p.status,
     createdAt: p.createdAt.toISOString(),
-    updatedAt: p.createdAt.toISOString(), // KNOWN GAP: no updatedAt in DB
+    updatedAt: p.updatedAt.toISOString(),
   };
 }
 
@@ -96,13 +92,12 @@ function serializeState(s: State): StateDto {
     color: s.color,
     type: s.type,
     position: s.position,
-    isDefault: false, // KNOWN GAP: not in DB schema yet
+    isDefault: s.isDefault,
   };
 }
 
-function serializeMember(m: ProjectMember, joinedAt: Date): ProjectMemberDto {
-  // KNOWN GAP: DB role enum has "owner" but Zod schema expects "admin"|"member"|"viewer"
-  // Map "owner" -> "admin" at the boundary.
+function serializeMember(m: ProjectMember): ProjectMemberDto {
+  // DB role enum includes "owner" (Better Auth internal); map to "admin" at boundary.
   const role =
     m.role === "owner" ? "admin" : (m.role as "admin" | "member" | "viewer");
   return {
@@ -110,7 +105,7 @@ function serializeMember(m: ProjectMember, joinedAt: Date): ProjectMemberDto {
     projectId: m.projectId,
     userId: m.userId,
     role,
-    joinedAt: joinedAt.toISOString(), // KNOWN GAP: no joinedAt in DB schema
+    joinedAt: m.joinedAt.toISOString(),
   };
 }
 
@@ -118,7 +113,7 @@ function serializeLabel(l: Label): LabelDto {
   return {
     id: l.id,
     workspaceId: l.workspaceId,
-    projectId: null, // KNOWN GAP: not in DB schema yet
+    projectId: l.projectId ?? null,
     name: l.name,
     color: l.color,
   };
@@ -227,6 +222,7 @@ export class ProjectsService {
           name: body.name,
           identifier: body.identifier,
           description: body.description ?? null,
+          logoUrl: body.logoUrl ?? null,
         })
         .returning();
 
@@ -441,8 +437,7 @@ export class ProjectsService {
       .from(projectMembers)
       .where(eq(projectMembers.projectId, projectId));
 
-    const now = new Date();
-    return rows.map((m) => serializeMember(m, now));
+    return rows.map((m) => serializeMember(m));
   }
 
   // ── Labels ─────────────────────────────────────────────────────────────────
@@ -470,6 +465,7 @@ export class ProjectsService {
       .insert(labels)
       .values({
         workspaceId: workspace.id,
+        projectId: body.projectId ?? null,
         name: body.name,
         color: body.color,
       })
