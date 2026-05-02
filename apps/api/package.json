@@ -21,7 +21,9 @@
     "@planr/db": "workspace:*",
     "@planr/schemas": "workspace:*",
     "@planr/types": "workspace:*",
+    "@ts-rest/nest": "3.53.0-rc.1",
     "better-auth": "^1.6.9",
+    "drizzle-orm": "^0.45.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "^4.4.1"

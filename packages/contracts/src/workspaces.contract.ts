@@ -72,6 +72,7 @@ export const workspacesContract = c.router({
     body: InviteMemberSchema,
     responses: {
       201: WorkspaceMemberSchema,
+      404: z.object({ message: z.string() }),
       409: z.object({ message: z.string() }),
     },
   },

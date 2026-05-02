@@ -1,3 +1,3 @@
-export { db } from './client';
-export type { DbClient } from './client';
-export * from './schema';
+export { db } from "./client";
+export type { DbClient, TransactionClient } from "./client";
+export * from "./schema";

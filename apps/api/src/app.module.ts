@@ -4,9 +4,10 @@ import { AppService } from "./app.service";
 import { AuthModule } from "./auth/auth.module";
 import { AppConfigModule } from "./config/config.module";
 import { HealthController } from "./health/health.controller";
+import { WorkspacesModule } from "./workspaces/workspaces.module";
 
 @Module({
-  imports: [AppConfigModule, AuthModule],
+  imports: [AppConfigModule, AuthModule, WorkspacesModule],
   controllers: [AppController, HealthController],
   providers: [AppService],
 })

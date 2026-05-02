@@ -163,6 +163,7 @@ Detailed best-practice rule sets are in `.agents/skills/`. **Before implementing
 
 | When you are about to...                            | Read this first                                                                       |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Write any service method that mutates domain state  | `docs/ai/conventions/activity.md`                                                     |
 | Write any NestJS module, service, controller, guard | `.agents/skills/nestjs-best-practices/SKILL.md`                                       |
 | Implement auth (Tasks 6-7)                          | `.agents/skills/better-auth-best-practices/SKILL.md`                                  |
 | Implement job queues (Task 18)                      | `.agents/skills/bullmq-specialist/SKILL.md`                                           |
@@ -220,6 +221,7 @@ Convention files in `docs/ai/conventions/` contain **Planr-specific rules and de
 | [ts-rest.md](conventions/ts-rest.md)       | —                                     | Contract patterns, NestJS binding, frontend client                                                                                          |
 | [tanstack.md](conventions/tanstack.md)     | `tanstack-router/query/db/form/table` | DB vs Query decision, route structure, store slices                                                                                         |
 | testing                                    | `playwright-best-practices` skill     | File locations: unit tests next to source, E2E in `apps/web/e2e/`. Each test creates own workspace via API. Run against local Docker stack. |
+| [activity.md](conventions/activity.md)     | —                                     | Atomic activity writes, `ActivityService.record(tx, ...)`, verb naming table                                                                |
 | [code-style.md](conventions/code-style.md) | —                                     | Prettier, ESLint, naming                                                                                                                    |
 | [git.md](conventions/git.md)               | —                                     | Commit format, branch naming                                                                                                                |
 
@@ -245,6 +247,10 @@ Every feature = Module + Controller + Service + (optional) Guard. Controllers ha
 ### TanStack Router Loaders
 
 Route loaders prefetch data via TanStack Query. Use `ensureQueryData` in loaders so navigation is instant.
+
+### Activity Recording
+
+Every domain mutation (issue update, comment create, member invite, etc.) must call `ActivityService.record(tx, entry)` **inside the same `db.transaction()` block** — activity and mutation commit atomically or not at all. Never call `record()` outside a transaction when it accompanies a mutation. See [conventions/activity.md](conventions/activity.md) for the full pattern, verb table, and `ActivityService` signature.
 
 ### Drizzle Usage
 
