@@ -105,13 +105,12 @@ apps/api/src/
   activities/             Activity feed (append-only, cursor pagination)
   cycles/                 Cycles/sprints (time-boxed, progress tracking)
   modules-feature/        Feature modules (topical groupings); named to avoid NestJS @Module collision
+  saved-views/            User-owned saved filter views (project-scoped, filters validated with IssueFiltersSchema)
   common/                 Guards (AuthGuard), decorators (CurrentUser), services (ActivityService, AuditLogService)
   config/                 NestJS ConfigModule setup (env validation)
   health/                 Health check endpoint
 
-  — Planned (Tasks 13+) —
-  labels/                 Workspace-level labels
-  saved-views/            Saved filter views
+  — Planned (Tasks 14+) —
   files/                  File uploads via MinIO/R2
   webhooks/               Webhook endpoint management + delivery
   ai/                     Claude API integrations

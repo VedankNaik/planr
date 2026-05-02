@@ -11,6 +11,7 @@ import { CommentsModule } from "./comments/comments.module";
 import { ActivitiesModule } from "./activities/activities.module";
 import { CyclesModule } from "./cycles/cycles.module";
 import { ModulesFeatureModule } from "./modules-feature/modules-feature.module";
+import { SavedViewsModule } from "./saved-views/saved-views.module";
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { ModulesFeatureModule } from "./modules-feature/modules-feature.module";
     ActivitiesModule,
     CyclesModule,
     ModulesFeatureModule,
+    SavedViewsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
