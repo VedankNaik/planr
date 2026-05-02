@@ -7,6 +7,8 @@ import { HealthController } from "./health/health.controller";
 import { WorkspacesModule } from "./workspaces/workspaces.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { IssuesModule } from "./issues/issues.module";
+import { CommentsModule } from "./comments/comments.module";
+import { ActivitiesModule } from "./activities/activities.module";
 
 @Module({
   imports: [
@@ -15,6 +17,8 @@ import { IssuesModule } from "./issues/issues.module";
     WorkspacesModule,
     ProjectsModule,
     IssuesModule,
+    CommentsModule,
+    ActivitiesModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
