@@ -26,6 +26,20 @@ export const ActivityVerb = {
   // ── Comment ──────────────────────────────────────────────────────────────────
   COMMENT_CREATED: "comment.created",
   COMMENT_DELETED: "comment.deleted",
+
+  // ── Cycle ────────────────────────────────────────────────────────────────────
+  CYCLE_CREATED: "cycle.created",
+  CYCLE_UPDATED: "cycle.updated",
+  CYCLE_DELETED: "cycle.deleted",
+  CYCLE_ISSUE_ADDED: "cycle.issue_added",
+  CYCLE_ISSUE_REMOVED: "cycle.issue_removed",
+
+  // ── Module ───────────────────────────────────────────────────────────────────
+  MODULE_CREATED: "module.created",
+  MODULE_UPDATED: "module.updated",
+  MODULE_DELETED: "module.deleted",
+  MODULE_ISSUE_ADDED: "module.issue_added",
+  MODULE_ISSUE_REMOVED: "module.issue_removed",
 } as const;
 
 export type ActivityVerbValue =

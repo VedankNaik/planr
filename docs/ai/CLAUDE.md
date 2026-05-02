@@ -98,20 +98,24 @@ apps/api/src/
   main.ts                 Bootstrap (port 3000)
 
   auth/                   Better Auth integration
-  users/                  User CRUD
-  workspaces/             Workspace management
-  projects/               Projects within workspaces
-  issues/                 Issues (tasks/tickets)
-  sprints/                Sprint management
-  comments/               Issue comments
-  attachments/            File uploads via MinIO/R2
-  notifications/          In-app + email notifications
+  workspaces/             Workspace management + WorkspaceRoleGuard
+  projects/               Projects, states, project members
+  issues/                 Issues (CRUD, bulk update, FTS, sub-tasks)
+  comments/               Issue comments (rich text, @mentions)
+  activities/             Activity feed (append-only, cursor pagination)
+  cycles/                 Cycles/sprints (time-boxed, progress tracking)
+  modules-feature/        Feature modules (topical groupings); named to avoid NestJS @Module collision
+  common/                 Guards (AuthGuard), decorators (CurrentUser), services (ActivityService, AuditLogService)
+  config/                 NestJS ConfigModule setup (env validation)
+  health/                 Health check endpoint
+
+  — Planned (Tasks 13+) —
+  labels/                 Workspace-level labels
+  saved-views/            Saved filter views
+  files/                  File uploads via MinIO/R2
+  webhooks/               Webhook endpoint management + delivery
   ai/                     Claude API integrations
   jobs/                   BullMQ queue definitions + processors
-  common/                 Guards, interceptors, decorators, pipes
-  config/                 NestJS ConfigModule setup (env validation)
-  database/               Drizzle client provider
-  storage/                MinIO/R2 abstraction
   mail/                   Resend email service
 ```
 

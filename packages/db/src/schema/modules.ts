@@ -4,6 +4,7 @@ import {
   pgTable,
   primaryKey,
   text,
+  timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
 import { issues } from "./issues";
@@ -28,6 +29,11 @@ export const projectModules = pgTable(
     name: text("name").notNull(),
     description: text("description"),
     status: moduleStatusEnum("status").notNull().default("backlog"),
+    startDate: timestamp("start_date", { withTimezone: true }),
+    targetDate: timestamp("target_date", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [index("modules_project_id_idx").on(t.projectId)],
 );

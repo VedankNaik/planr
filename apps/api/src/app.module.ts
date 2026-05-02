@@ -9,6 +9,8 @@ import { ProjectsModule } from "./projects/projects.module";
 import { IssuesModule } from "./issues/issues.module";
 import { CommentsModule } from "./comments/comments.module";
 import { ActivitiesModule } from "./activities/activities.module";
+import { CyclesModule } from "./cycles/cycles.module";
+import { ModulesFeatureModule } from "./modules-feature/modules-feature.module";
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { ActivitiesModule } from "./activities/activities.module";
     IssuesModule,
     CommentsModule,
     ActivitiesModule,
+    CyclesModule,
+    ModulesFeatureModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],

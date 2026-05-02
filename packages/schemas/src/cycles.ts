@@ -12,6 +12,7 @@ export const CycleSchema = z.object({
   startDate: z.iso.datetime().nullable(),
   endDate: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
+  progress: z.number().int().min(0).max(100),
 });
 export type Cycle = z.infer<typeof CycleSchema>;
 

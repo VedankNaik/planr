@@ -29,6 +29,13 @@
       "when": 1777721149403,
       "tag": "0003_add_missing_project_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1777722471807,
+      "tag": "0004_add_cycles_modules_fields",
+      "breakpoints": true
     }
   ]
 }

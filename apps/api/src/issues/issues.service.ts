@@ -72,7 +72,7 @@ function parseSequenceNumber(sequenceId: string): number {
   return isNaN(n) ? 0 : n;
 }
 
-function serializeIssue(i: Issue): IssueDto {
+export function serializeIssue(i: Issue): IssueDto {
   return {
     id: i.id,
     workspaceId: i.workspaceId,
