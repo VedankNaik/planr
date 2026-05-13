@@ -2,21 +2,61 @@ import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { QUEUE_NAMES, type AiJobPayload } from "../queue.constants";
-
-// ── Stub processor ────────────────────────────────────────────────────────────
-//
-// Implemented in Task 20 (Claude API integration).
-// Processor is registered now so the queue is active and jobs don't pile up.
+import { AiService } from "../../ai/ai.service";
 
 @Processor(QUEUE_NAMES.AI)
 export class AiProcessor extends WorkerHost {
   private readonly logger = new Logger(AiProcessor.name);
 
-  async process(job: Job<AiJobPayload>): Promise<void> {
+  constructor(private readonly aiService: AiService) {
+    super();
+  }
+
+  async process(job: Job<AiJobPayload>): Promise<unknown> {
     this.logger.log(
-      { type: job.data.type },
-      "AI job received — Claude API integration pending (Task 20)",
+      { type: job.data.type, jobId: job.id },
+      "Processing AI job",
     );
-    // TODO(Task 20): call Claude API for the requested AI operation
+
+    switch (job.data.type) {
+      case "suggest-priority": {
+        const { title, description } = job.data.data as {
+          title: string;
+          description?: string;
+        };
+        return this.aiService.suggestPriority(title, description);
+      }
+
+      case "breakdown-issue": {
+        const { issueId } = job.data.data as { issueId: string };
+        return this.aiService.breakdownIssue(issueId);
+      }
+
+      case "generate-description": {
+        const { prompt, projectId } = job.data.data as {
+          prompt: string;
+          projectId: string;
+        };
+        return this.aiService.generateIssue(prompt, projectId);
+      }
+
+      case "project-summary": {
+        // Reserved for future use — summarize at the project level.
+        // Falls through to the default warn path until implemented.
+        this.logger.warn(
+          { type: job.data.type },
+          "AI job type not yet implemented",
+        );
+        return null;
+      }
+
+      default: {
+        this.logger.warn(
+          { type: (job.data as AiJobPayload).type },
+          "Unknown AI job type",
+        );
+        return null;
+      }
+    }
   }
 }

@@ -7,6 +7,7 @@ import Redis from "ioredis";
 import { AppConfigModule } from "../config/config.module";
 import { AppConfigService } from "../config/app-config.service";
 import { EmailModule } from "../email/email.module";
+import { AiModule } from "../ai/ai.module";
 import { QUEUE_NAMES } from "./queue.constants";
 import { WebhookProcessor } from "./processors/webhook.processor";
 import { EmailProcessor } from "./processors/email.processor";
@@ -28,6 +29,7 @@ import { NotificationsProcessor } from "./processors/notifications.processor";
   imports: [
     AppConfigModule,
     EmailModule,
+    AiModule,
 
     // ── Redis connection (shared by all queues) ────────────────────────────────
     BullModule.forRootAsync({
