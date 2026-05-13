@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler";
 import { LoggerModule } from "nestjs-pino";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
@@ -16,10 +18,45 @@ import { ModulesFeatureModule } from "./modules-feature/modules-feature.module";
 import { SavedViewsModule } from "./saved-views/saved-views.module";
 import { FilesModule } from "./files/files.module";
 import { WebhooksModule } from "./webhooks/webhooks.module";
+import { ThrottlerConfigModule } from "./throttler/throttler-config.module";
+import { ThrottlerRedisStorageService } from "./throttler/throttler-redis-storage.service";
+
+// ─── Learning: Rate limiting architecture ────────────────────────────────────
+//
+// Two named throttlers are registered:
+//   - "default" : 100 req/min — applied globally to all routes via APP_GUARD
+//   - "auth"    :   5 req/min — applied per-IP to auth endpoints via @Throttle
+//
+// State lives in Redis so limits are shared across all server instances
+// (horizontal scaling). ThrottlerRedisStorageService owns the ioredis connection
+// and implements the ThrottlerStorage interface.
+//
+// ThrottlerGuard registered as APP_GUARD = applied to every route automatically.
+// Individual controllers override with @Throttle({ auth: { ... } }) or opt out
+// with @SkipThrottle().
 
 @Module({
   imports: [
     AppConfigModule,
+    ThrottlerModule.forRootAsync({
+      imports: [ThrottlerConfigModule],
+      inject: [ThrottlerRedisStorageService],
+      useFactory: (storage: ThrottlerRedisStorageService) => ({
+        throttlers: [
+          {
+            name: "default",
+            ttl: 60_000, // 1 minute window
+            limit: 100, // 100 req/min per IP
+          },
+          {
+            name: "auth",
+            ttl: 60_000,
+            limit: 5, // 5 req/min per IP — brute-force protection
+          },
+        ],
+        storage,
+      }),
+    }),
     LoggerModule.forRootAsync({
       imports: [AppConfigModule],
       inject: [AppConfigService],
@@ -49,6 +86,12 @@ import { WebhooksModule } from "./webhooks/webhooks.module";
     WebhooksModule,
   ],
   controllers: [AppController, HealthController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

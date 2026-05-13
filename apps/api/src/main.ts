@@ -1,5 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
+import helmet from "helmet";
 import { AppModule } from "./app.module";
 import { AppConfigService } from "./config/app-config.service";
 
@@ -9,6 +10,13 @@ async function bootstrap() {
   app.useLogger(app.get(Logger));
 
   const config = app.get(AppConfigService);
+
+  // Helmet adds security-related HTTP headers in one call:
+  //   Content-Security-Policy, X-Frame-Options, X-Content-Type-Options,
+  //   Strict-Transport-Security, X-DNS-Prefetch-Control, and others.
+  // Must be registered before CORS so headers are present on every response
+  // including preflight OPTIONS requests.
+  app.use(helmet());
 
   // `credentials: true` is required for BA's httpOnly cookie to be sent with
   // cross-origin requests. Without this, the browser drops the cookie on API

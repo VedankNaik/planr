@@ -21,6 +21,8 @@ Planr is a full-stack collaborative project management application inspired by L
 - Resend (transactional email)
 - Claude API (AI features)
 - nestjs-pino (structured logging — pretty in dev, JSON in prod)
+- @nestjs/throttler + ioredis (rate limiting — Redis-backed, shared across instances)
+- helmet (security headers)
 - Zod (validation)
 
 **Frontend (`apps/web`)**
@@ -112,8 +114,9 @@ apps/api/src/
   common/                 Guards (AuthGuard), decorators (CurrentUser), services (ActivityService, AuditLogService — see Audit Log pattern below)
   config/                 NestJS ConfigModule setup (env validation)
   health/                 Health check endpoint
+  throttler/              ThrottlerRedisStorageService (ioredis adapter) + ThrottlerConfigModule
 
-  — Planned (Tasks 17+) —
+  — Planned (Tasks 18+) —
   ai/                     Claude API integrations
   jobs/                   BullMQ queue definitions + processors
   mail/                   Resend email service
@@ -295,6 +298,26 @@ await this.auditLogService.log({
 ```
 
 `audit_logs` has RLS enforced at the DB level — no UPDATE or DELETE is possible, only INSERT and SELECT. Never wrap `auditLogService.log()` inside a `db.transaction()` — it uses its own DB call and should not roll back on domain errors (the audit record should survive even if the outer transaction fails).
+
+### Rate Limiting
+
+Two named throttlers are registered globally via `APP_GUARD: ThrottlerGuard` in `AppModule`:
+
+| Name      | Limit       | Applies to                                     |
+| --------- | ----------- | ---------------------------------------------- |
+| `default` | 100 req/min | All routes (global via APP_GUARD)              |
+| `auth`    | 5 req/min   | `AuthController` only (brute-force protection) |
+
+State is stored in Redis (`ThrottlerRedisStorageService` in `apps/api/src/throttler/`) so limits are shared across all server instances.
+
+To override the default on a controller or handler:
+
+```ts
+@Throttle({ auth: { ttl: 60_000, limit: 5 } })   // stricter
+@SkipThrottle()                                    // opt out entirely
+```
+
+Security headers are added by `helmet()` in `main.ts` (CSP, HSTS, X-Frame-Options, etc.).
 
 ### Drizzle Usage
 
