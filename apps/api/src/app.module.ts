@@ -20,6 +20,7 @@ import { FilesModule } from "./files/files.module";
 import { WebhooksModule } from "./webhooks/webhooks.module";
 import { ThrottlerConfigModule } from "./throttler/throttler-config.module";
 import { ThrottlerRedisStorageService } from "./throttler/throttler-redis-storage.service";
+import { QueueModule } from "./queue/queue.module";
 
 // ─── Learning: Rate limiting architecture ────────────────────────────────────
 //
@@ -84,6 +85,7 @@ import { ThrottlerRedisStorageService } from "./throttler/throttler-redis-storag
     SavedViewsModule,
     FilesModule,
     WebhooksModule,
+    QueueModule,
   ],
   controllers: [AppController, HealthController],
   providers: [

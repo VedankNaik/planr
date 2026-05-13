@@ -1,7 +1,9 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { ForbiddenException, NotFoundException } from "@nestjs/common";
+import { getQueueToken } from "@nestjs/bullmq";
 import { CommentsService } from "./comments.service";
 import { ActivityService } from "../common/services/activity.service";
+import { QUEUE_NAMES } from "../queue/queue.constants";
 
 // ── Mock @planr/db ────────────────────────────────────────────────────────────
 
@@ -79,6 +81,10 @@ describe("CommentsService", () => {
         {
           provide: ActivityService,
           useValue: { record: jest.fn().mockResolvedValue(undefined) },
+        },
+        {
+          provide: getQueueToken(QUEUE_NAMES.NOTIFICATIONS),
+          useValue: { add: jest.fn().mockResolvedValue(undefined) },
         },
       ],
     }).compile();

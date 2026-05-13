@@ -3,6 +3,12 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { InjectQueue } from "@nestjs/bullmq";
+import { Queue } from "bullmq";
+import {
+  QUEUE_NAMES,
+  type NotificationsJobPayload,
+} from "../queue/queue.constants";
 import {
   db,
   workspaces,
@@ -53,7 +59,11 @@ function parseMentionedUserIds(html: string): string[] {
 
 @Injectable()
 export class CommentsService {
-  constructor(private readonly activityService: ActivityService) {}
+  constructor(
+    private readonly activityService: ActivityService,
+    @InjectQueue(QUEUE_NAMES.NOTIFICATIONS)
+    private readonly notificationsQueue: Queue<NotificationsJobPayload>,
+  ) {}
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -157,9 +167,17 @@ export class CommentsService {
       return created;
     });
 
-    // Parse @mentions and queue notification jobs.
-    // TODO(Task 18): enqueue to notifications BullMQ queue once job queue is set up.
-    const _mentionedUserIds = parseMentionedUserIds(body.content);
+    // Parse @mentions and enqueue notification fan-out jobs
+    const mentionedUserIds = parseMentionedUserIds(body.content);
+    if (mentionedUserIds.length > 0) {
+      await this.notificationsQueue.add("mention", {
+        workspaceId: workspace.id,
+        mentionedUserIds,
+        actorId: userId,
+        issueId,
+        commentId: comment.id,
+      });
+    }
 
     return serializeComment(comment);
   }
