@@ -41,8 +41,10 @@ export interface AuthConfig {
   googleClientSecret?: string;
   githubClientId?: string;
   githubClientSecret?: string;
-  resendApiKey?: string;
   isDevelopment: boolean;
+  // Email callbacks — injected by AuthService via EmailService
+  sendVerificationEmail?: (email: string, url: string) => Promise<void>;
+  sendPasswordResetEmail?: (email: string, url: string) => Promise<void>;
 }
 
 export function createAuth(config: AuthConfig) {
@@ -91,18 +93,23 @@ export function createAuth(config: AuthConfig) {
     // ─── Email + Password ─────────────────────────────────────────────────────
     emailAndPassword: {
       enabled: true,
-      // Require email verification before login. Comment out to skip in dev.
       requireEmailVerification: false,
+      sendResetPassword: async ({ user, url }) => {
+        if (config.sendPasswordResetEmail) {
+          await config.sendPasswordResetEmail(user.email, url);
+        } else {
+          console.log(`[Auth] Password reset URL for ${user.email}: ${url}`);
+        }
+      },
     },
 
-    // ─── Email Verification + Reset ───────────────────────────────────────────
-    // These callbacks fire when BA needs to send an email. We'll wire in Resend
-    // in Task 19 (Email Notifications). For now, log the URL so dev still works.
+    // ─── Email Verification ───────────────────────────────────────────────────
+    // Callbacks wired from AuthService via EmailService.
+    // If no callback provided (tests / no API key), we log the URL.
     emailVerification: {
       sendVerificationEmail: async ({ user, url }) => {
-        if (config.resendApiKey) {
-          // TODO Task 19: send via Resend
-          console.log(`[Auth] Verification email for ${user.email}: ${url}`);
+        if (config.sendVerificationEmail) {
+          await config.sendVerificationEmail(user.email, url);
         } else {
           console.log(`[Auth] Verification URL for ${user.email}: ${url}`);
         }
