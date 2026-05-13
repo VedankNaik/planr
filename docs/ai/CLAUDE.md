@@ -20,6 +20,7 @@ Planr is a full-stack collaborative project management application inspired by L
 - Sentry (error tracking)
 - Resend (transactional email)
 - Claude API (AI features)
+- nestjs-pino (structured logging — pretty in dev, JSON in prod)
 - Zod (validation)
 
 **Frontend (`apps/web`)**
@@ -108,11 +109,11 @@ apps/api/src/
   saved-views/            User-owned saved filter views (project-scoped, filters validated with IssueFiltersSchema)
   files/                  File uploads via presigned URLs (MinIO dev / R2 prod); S3Client via @aws-sdk/client-s3
   webhooks/               Webhook endpoint CRUD + async delivery (WebhookDispatcherService); admin/owner only
-  common/                 Guards (AuthGuard), decorators (CurrentUser), services (ActivityService, AuditLogService)
+  common/                 Guards (AuthGuard), decorators (CurrentUser), services (ActivityService, AuditLogService — see Audit Log pattern below)
   config/                 NestJS ConfigModule setup (env validation)
   health/                 Health check endpoint
 
-  — Planned (Tasks 16+) —
+  — Planned (Tasks 17+) —
   ai/                     Claude API integrations
   jobs/                   BullMQ queue definitions + processors
   mail/                   Resend email service
@@ -264,6 +265,36 @@ this.webhookDispatcher.dispatch(workspaceId, "issue.created", { ...payload });
 ```
 
 `dispatch()` is fire-and-forget — non-blocking. Import `WebhooksModule` in the feature module and add `WebhookDispatcherService` to the constructor. Do not await. When BullMQ is added (Task 18), the implementation inside `dispatch()` will change — call sites stay the same.
+
+### Logging (nestjs-pino)
+
+Inject `PinoLogger` via `@InjectPinoLogger(ClassName.name)` — never use `console.log` or NestJS's built-in `Logger`. Log structured objects, not strings:
+
+```ts
+this.logger.info({ userId, issueId }, "issue updated"); // ✅
+this.logger.info(`issue ${issueId} updated`); // ✗
+```
+
+`AppModule` configures `nestjs-pino` globally. All HTTP requests are auto-logged with timing. Sensitive headers (`authorization`, `cookie`) are redacted.
+
+### Audit Log
+
+Call `AuditLogService.log(entry)` for security-sensitive operations: role changes, deletions, member removal, permission changes. Do **not** use it for routine domain mutations (use `ActivityService` for those).
+
+```ts
+await this.auditLogService.log({
+  workspaceId,
+  actorId: currentUser.id,
+  action: "deleted_issue",
+  resourceType: "issue",
+  resourceId: issue.id,
+  oldData: { title: issue.title },
+  newData: null,
+  ipAddress: req.socket.remoteAddress ?? null,
+});
+```
+
+`audit_logs` has RLS enforced at the DB level — no UPDATE or DELETE is possible, only INSERT and SELECT. Never wrap `auditLogService.log()` inside a `db.transaction()` — it uses its own DB call and should not roll back on domain errors (the audit record should survive even if the outer transaction fails).
 
 ### Drizzle Usage
 

@@ -1,8 +1,10 @@
 import { Module } from "@nestjs/common";
+import { LoggerModule } from "nestjs-pino";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { AuthModule } from "./auth/auth.module";
 import { AppConfigModule } from "./config/config.module";
+import { AppConfigService } from "./config/app-config.service";
 import { HealthController } from "./health/health.controller";
 import { WorkspacesModule } from "./workspaces/workspaces.module";
 import { ProjectsModule } from "./projects/projects.module";
@@ -18,6 +20,22 @@ import { WebhooksModule } from "./webhooks/webhooks.module";
 @Module({
   imports: [
     AppConfigModule,
+    LoggerModule.forRootAsync({
+      imports: [AppConfigModule],
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService) => ({
+        pinoHttp: {
+          level: config.isDevelopment ? "debug" : "info",
+          transport: config.isDevelopment
+            ? {
+                target: "pino-pretty",
+                options: { colorize: true, singleLine: true },
+              }
+            : undefined,
+          redact: ["req.headers.authorization", "req.headers.cookie"],
+        },
+      }),
+    }),
     AuthModule,
     WorkspacesModule,
     ProjectsModule,
