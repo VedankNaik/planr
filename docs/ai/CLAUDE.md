@@ -106,13 +106,13 @@ apps/api/src/
   cycles/                 Cycles/sprints (time-boxed, progress tracking)
   modules-feature/        Feature modules (topical groupings); named to avoid NestJS @Module collision
   saved-views/            User-owned saved filter views (project-scoped, filters validated with IssueFiltersSchema)
+  files/                  File uploads via presigned URLs (MinIO dev / R2 prod); S3Client via @aws-sdk/client-s3
+  webhooks/               Webhook endpoint CRUD + async delivery (WebhookDispatcherService); admin/owner only
   common/                 Guards (AuthGuard), decorators (CurrentUser), services (ActivityService, AuditLogService)
   config/                 NestJS ConfigModule setup (env validation)
   health/                 Health check endpoint
 
-  — Planned (Tasks 14+) —
-  files/                  File uploads via MinIO/R2
-  webhooks/               Webhook endpoint management + delivery
+  — Planned (Tasks 16+) —
   ai/                     Claude API integrations
   jobs/                   BullMQ queue definitions + processors
   mail/                   Resend email service
@@ -254,6 +254,16 @@ Route loaders prefetch data via TanStack Query. Use `ensureQueryData` in loaders
 ### Activity Recording
 
 Every domain mutation (issue update, comment create, member invite, etc.) must call `ActivityService.record(tx, entry)` **inside the same `db.transaction()` block** — activity and mutation commit atomically or not at all. Never call `record()` outside a transaction when it accompanies a mutation. See [conventions/activity.md](conventions/activity.md) for the full pattern, verb table, and `ActivityService` signature.
+
+### Webhook Dispatch
+
+When a domain mutation should trigger webhook events, inject `WebhookDispatcherService` (from `WebhooksModule`) and call:
+
+```ts
+this.webhookDispatcher.dispatch(workspaceId, "issue.created", { ...payload });
+```
+
+`dispatch()` is fire-and-forget — non-blocking. Import `WebhooksModule` in the feature module and add `WebhookDispatcherService` to the constructor. Do not await. When BullMQ is added (Task 18), the implementation inside `dispatch()` will change — call sites stay the same.
 
 ### Drizzle Usage
 

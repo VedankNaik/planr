@@ -13,6 +13,7 @@ import { CyclesModule } from "./cycles/cycles.module";
 import { ModulesFeatureModule } from "./modules-feature/modules-feature.module";
 import { SavedViewsModule } from "./saved-views/saved-views.module";
 import { FilesModule } from "./files/files.module";
+import { WebhooksModule } from "./webhooks/webhooks.module";
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { FilesModule } from "./files/files.module";
     ModulesFeatureModule,
     SavedViewsModule,
     FilesModule,
+    WebhooksModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
