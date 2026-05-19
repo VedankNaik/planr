@@ -10,12 +10,15 @@
 import type { ReactNode } from "react";
 import { RouterProvider } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/router-devtools";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { router } from "./router";
 import { useSession } from "./lib/auth-client";
 import type { AuthSession } from "./lib/auth-client";
 import { WorkspaceProvider, useWorkspace } from "./contexts/workspace-context";
 import { DatabaseProvider } from "./providers/database-provider";
 import { QueryProvider } from "./providers/query-provider";
+import { ThemeProvider } from "./providers/theme-provider";
 
 // Bridge: reads workspaceId from WorkspaceContext and feeds it to DatabaseProvider.
 // Must be a child of WorkspaceProvider so the context is available.
@@ -32,18 +35,25 @@ export default function App() {
   const { data: session } = useSession();
 
   return (
-    <QueryProvider>
-      <WorkspaceProvider>
-        <DatabaseBridge>
-          <RouterProvider
-            router={router}
-            context={{
-              auth: { session: (session as AuthSession | null) ?? null },
-            }}
-          />
-          {import.meta.env.DEV && <TanStackRouterDevtools router={router} />}
-        </DatabaseBridge>
-      </WorkspaceProvider>
-    </QueryProvider>
+    <ThemeProvider>
+      <TooltipProvider>
+        <QueryProvider>
+          <WorkspaceProvider>
+            <DatabaseBridge>
+              <RouterProvider
+                router={router}
+                context={{
+                  auth: { session: (session as AuthSession | null) ?? null },
+                }}
+              />
+              {import.meta.env.DEV && (
+                <TanStackRouterDevtools router={router} />
+              )}
+            </DatabaseBridge>
+          </WorkspaceProvider>
+        </QueryProvider>
+        <Toaster />
+      </TooltipProvider>
+    </ThemeProvider>
   );
 }
