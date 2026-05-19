@@ -10,6 +10,7 @@
 
 import type { ReactNode } from "react";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
+import { TanStackRouterDevtools } from "@tanstack/router-devtools";
 import { routeTree } from "./routeTree.gen";
 import { useSession } from "./lib/auth-client";
 import type { AuthSession } from "./lib/auth-client";
@@ -50,6 +51,7 @@ export default function App() {
             auth: { session: (session as AuthSession | null) ?? null },
           }}
         />
+        {import.meta.env.DEV && <TanStackRouterDevtools router={router} />}
       </DatabaseBridge>
     </WorkspaceProvider>
   );
