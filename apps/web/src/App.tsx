@@ -8,11 +8,13 @@
 // RouterProvider's `context` prop on every render. Routes that call
 // `context.auth.session` in beforeLoad always see the latest value.
 
+import type { ReactNode } from "react";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { useSession } from "./lib/auth-client";
 import type { AuthSession } from "./lib/auth-client";
-import { WorkspaceProvider } from "./contexts/workspace-context";
+import { WorkspaceProvider, useWorkspace } from "./contexts/workspace-context";
+import { DatabaseProvider } from "./providers/database-provider";
 
 const router = createRouter({
   routeTree,
@@ -25,15 +27,30 @@ declare module "@tanstack/react-router" {
   }
 }
 
+// Bridge: reads workspaceId from WorkspaceContext and feeds it to DatabaseProvider.
+// Must be a child of WorkspaceProvider so the context is available.
+function DatabaseBridge({ children }: { children: ReactNode }) {
+  const { state } = useWorkspace();
+  return (
+    <DatabaseProvider workspaceId={state.activeOrganizationId}>
+      {children}
+    </DatabaseProvider>
+  );
+}
+
 export default function App() {
   const { data: session } = useSession();
 
   return (
     <WorkspaceProvider>
-      <RouterProvider
-        router={router}
-        context={{ auth: { session: (session as AuthSession | null) ?? null } }}
-      />
+      <DatabaseBridge>
+        <RouterProvider
+          router={router}
+          context={{
+            auth: { session: (session as AuthSession | null) ?? null },
+          }}
+        />
+      </DatabaseBridge>
     </WorkspaceProvider>
   );
 }
