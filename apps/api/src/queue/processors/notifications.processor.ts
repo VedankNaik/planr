@@ -1,6 +1,5 @@
-import { Processor, WorkerHost } from "@nestjs/bullmq";
-import { InjectQueue } from "@nestjs/bullmq";
-import { Logger } from "@nestjs/common";
+import { Processor, WorkerHost, InjectQueue } from "@nestjs/bullmq";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { Job, Queue } from "bullmq";
 import { db, notifications, users, issues } from "@planr/db";
 import { eq, inArray } from "drizzle-orm";
@@ -18,9 +17,9 @@ import { EMAIL_TEMPLATES } from "../../email/templates/index";
 
 @Processor(QUEUE_NAMES.NOTIFICATIONS)
 export class NotificationsProcessor extends WorkerHost {
-  private readonly logger = new Logger(NotificationsProcessor.name);
-
   constructor(
+    @InjectPinoLogger(NotificationsProcessor.name)
+    private readonly logger: PinoLogger,
     @InjectQueue(QUEUE_NAMES.EMAIL)
     private readonly emailQueue: Queue<EmailJobPayload>,
   ) {

@@ -1,5 +1,6 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException, ServiceUnavailableException } from "@nestjs/common";
+import { getLoggerToken } from "nestjs-pino";
 import { AiService } from "./ai.service";
 import { AppConfigService } from "../config/app-config.service";
 
@@ -72,6 +73,15 @@ describe("AiService", () => {
       providers: [
         AiService,
         {
+          provide: getLoggerToken(AiService.name),
+          useValue: {
+            warn: jest.fn(),
+            info: jest.fn(),
+            error: jest.fn(),
+            debug: jest.fn(),
+          },
+        },
+        {
           provide: AppConfigService,
           useValue: { anthropicApiKey: "test-key" },
         },
@@ -92,6 +102,15 @@ describe("AiService", () => {
       const module = await Test.createTestingModule({
         providers: [
           AiService,
+          {
+            provide: getLoggerToken(AiService.name),
+            useValue: {
+              warn: jest.fn(),
+              info: jest.fn(),
+              error: jest.fn(),
+              debug: jest.fn(),
+            },
+          },
           {
             provide: AppConfigService,
             useValue: { anthropicApiKey: undefined },

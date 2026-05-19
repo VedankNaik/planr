@@ -1,4 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { WebhooksService } from "./webhooks.service";
@@ -14,9 +15,9 @@ import { QUEUE_NAMES, type WebhookJobPayload } from "../queue/queue.constants";
 
 @Injectable()
 export class WebhookDispatcherService {
-  private readonly logger = new Logger(WebhookDispatcherService.name);
-
   constructor(
+    @InjectPinoLogger(WebhookDispatcherService.name)
+    private readonly logger: PinoLogger,
     private readonly webhooksService: WebhooksService,
     @InjectQueue(QUEUE_NAMES.WEBHOOK)
     private readonly webhookQueue: Queue<WebhookJobPayload>,

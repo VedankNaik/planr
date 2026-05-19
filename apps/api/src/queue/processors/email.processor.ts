@@ -1,14 +1,16 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
-import { Logger } from "@nestjs/common";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { Job } from "bullmq";
 import { EmailService } from "../../email/email.service";
 import { QUEUE_NAMES, type EmailJobPayload } from "../queue.constants";
 
 @Processor(QUEUE_NAMES.EMAIL)
 export class EmailProcessor extends WorkerHost {
-  private readonly logger = new Logger(EmailProcessor.name);
-
-  constructor(private readonly emailService: EmailService) {
+  constructor(
+    @InjectPinoLogger(EmailProcessor.name)
+    private readonly logger: PinoLogger,
+    private readonly emailService: EmailService,
+  ) {
     super();
   }
 

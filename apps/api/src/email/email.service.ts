@@ -1,4 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { Resend } from "resend";
 import { AppConfigService } from "../config/app-config.service";
 import {
@@ -11,10 +12,13 @@ const FROM_ADDRESS = "Planr <noreply@planr.dev>";
 
 @Injectable()
 export class EmailService {
-  private readonly logger = new Logger(EmailService.name);
   private readonly resend: Resend | null;
 
-  constructor(private readonly config: AppConfigService) {
+  constructor(
+    @InjectPinoLogger(EmailService.name)
+    private readonly logger: PinoLogger,
+    private readonly config: AppConfigService,
+  ) {
     const apiKey = config.resendApiKey;
     this.resend = apiKey ? new Resend(apiKey) : null;
 

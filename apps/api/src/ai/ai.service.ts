@@ -1,9 +1,9 @@
 import {
   Injectable,
-  Logger,
   ServiceUnavailableException,
   NotFoundException,
 } from "@nestjs/common";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import Anthropic from "@anthropic-ai/sdk";
 import { db, issues, projects, labels, comments } from "@planr/db";
 import { eq, and } from "drizzle-orm";
@@ -56,10 +56,13 @@ function parseJson<T>(raw: string): T {
 
 @Injectable()
 export class AiService {
-  private readonly logger = new Logger(AiService.name);
   private readonly anthropic: Anthropic | null;
 
-  constructor(private readonly config: AppConfigService) {
+  constructor(
+    @InjectPinoLogger(AiService.name)
+    private readonly logger: PinoLogger,
+    private readonly config: AppConfigService,
+  ) {
     const apiKey = config.anthropicApiKey;
     this.anthropic = apiKey ? new Anthropic({ apiKey }) : null;
 

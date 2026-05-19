@@ -45,6 +45,8 @@ export interface AuthConfig {
   // Email callbacks — injected by AuthService via EmailService
   sendVerificationEmail?: (email: string, url: string) => Promise<void>;
   sendPasswordResetEmail?: (email: string, url: string) => Promise<void>;
+  // Logger — injected by AuthService so auth config can log without console
+  warn?: (data: Record<string, unknown>, message: string) => void;
 }
 
 export function createAuth(config: AuthConfig) {
@@ -98,7 +100,10 @@ export function createAuth(config: AuthConfig) {
         if (config.sendPasswordResetEmail) {
           await config.sendPasswordResetEmail(user.email, url);
         } else {
-          console.log(`[Auth] Password reset URL for ${user.email}: ${url}`);
+          config.warn?.(
+            { email: user.email, url },
+            "Password reset URL (no email provider configured)",
+          );
         }
       },
     },
@@ -111,7 +116,10 @@ export function createAuth(config: AuthConfig) {
         if (config.sendVerificationEmail) {
           await config.sendVerificationEmail(user.email, url);
         } else {
-          console.log(`[Auth] Verification URL for ${user.email}: ${url}`);
+          config.warn?.(
+            { email: user.email, url },
+            "Verification URL (no email provider configured)",
+          );
         }
       },
     },

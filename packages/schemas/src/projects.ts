@@ -3,7 +3,7 @@ import { z } from "zod";
 export const ProjectStatusEnum = z.enum(["active", "archived", "paused"]);
 export type ProjectStatus = z.infer<typeof ProjectStatusEnum>;
 
-export const ProjectRoleEnum = z.enum(["admin", "member", "viewer"]);
+export const ProjectRoleEnum = z.enum(["owner", "admin", "member", "viewer"]);
 export type ProjectRole = z.infer<typeof ProjectRoleEnum>;
 
 export const StateTypeEnum = z.enum([

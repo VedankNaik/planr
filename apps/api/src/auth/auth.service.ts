@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { AppConfigService } from "../config/app-config.service";
 import { EmailService } from "../email/email.service";
 import { type Auth, createAuth } from "./auth.config";
@@ -11,6 +12,8 @@ export class AuthService {
   readonly auth: Auth;
 
   constructor(
+    @InjectPinoLogger(AuthService.name)
+    private readonly logger: PinoLogger,
     private readonly config: AppConfigService,
     private readonly emailService: EmailService,
   ) {
@@ -27,6 +30,7 @@ export class AuthService {
         this.emailService.sendVerificationEmail(email, url),
       sendPasswordResetEmail: (email, url) =>
         this.emailService.sendPasswordResetEmail(email, url),
+      warn: (data, message) => this.logger.warn(data, message),
     });
   }
 }

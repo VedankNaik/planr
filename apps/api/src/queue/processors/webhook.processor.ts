@@ -1,5 +1,5 @@
 import { Processor, WorkerHost, OnWorkerEvent } from "@nestjs/bullmq";
-import { Logger } from "@nestjs/common";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { Job } from "bullmq";
 import { createHmac } from "crypto";
 import { db, webhookDeliveries } from "@planr/db";
@@ -13,7 +13,12 @@ import { QUEUE_NAMES, type WebhookJobPayload } from "../queue.constants";
 
 @Processor(QUEUE_NAMES.WEBHOOK)
 export class WebhookProcessor extends WorkerHost {
-  private readonly logger = new Logger(WebhookProcessor.name);
+  constructor(
+    @InjectPinoLogger(WebhookProcessor.name)
+    private readonly logger: PinoLogger,
+  ) {
+    super();
+  }
 
   async process(
     job: Job<WebhookJobPayload>,

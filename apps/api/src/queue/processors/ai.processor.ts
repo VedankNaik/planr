@@ -1,19 +1,21 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
-import { Logger } from "@nestjs/common";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { Job } from "bullmq";
 import { QUEUE_NAMES, type AiJobPayload } from "../queue.constants";
 import { AiService } from "../../ai/ai.service";
 
 @Processor(QUEUE_NAMES.AI)
 export class AiProcessor extends WorkerHost {
-  private readonly logger = new Logger(AiProcessor.name);
-
-  constructor(private readonly aiService: AiService) {
+  constructor(
+    @InjectPinoLogger(AiProcessor.name)
+    private readonly logger: PinoLogger,
+    private readonly aiService: AiService,
+  ) {
     super();
   }
 
   async process(job: Job<AiJobPayload>): Promise<unknown> {
-    this.logger.log(
+    this.logger.info(
       { type: job.data.type, jobId: job.id },
       "Processing AI job",
     );
