@@ -8,12 +8,13 @@
 // `context.auth.session` in beforeLoad always see the latest value.
 
 import type { ReactNode } from "react";
-import { RouterProvider } from "@tanstack/react-router";
+import { Link, RouterProvider } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/router-devtools";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import { router } from "./router";
-import { useSession } from "./lib/auth-client";
+import { authClient, useSession } from "./lib/auth-client";
 import type { AuthSession } from "./lib/auth-client";
 import { WorkspaceProvider, useWorkspace } from "./contexts/workspace-context";
 import { DatabaseProvider } from "./providers/database-provider";
@@ -40,15 +41,21 @@ export default function App() {
         <QueryProvider>
           <WorkspaceProvider>
             <DatabaseBridge>
-              <RouterProvider
-                router={router}
-                context={{
-                  auth: { session: (session as AuthSession | null) ?? null },
-                }}
-              />
-              {import.meta.env.DEV && (
-                <TanStackRouterDevtools router={router} />
-              )}
+              <AuthProvider
+                authClient={authClient}
+                navigate={(options) => router.navigate(options)}
+                Link={Link}
+              >
+                <RouterProvider
+                  router={router}
+                  context={{
+                    auth: { session: (session as AuthSession | null) ?? null },
+                  }}
+                />
+                {import.meta.env.DEV && (
+                  <TanStackRouterDevtools router={router} />
+                )}
+              </AuthProvider>
             </DatabaseBridge>
           </WorkspaceProvider>
         </QueryProvider>
