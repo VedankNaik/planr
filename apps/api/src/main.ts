@@ -26,6 +26,10 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // Required for BullMQ workers to finish in-flight jobs before process exits.
+  // Without this, SIGTERM kills the process immediately and orphans active jobs.
+  app.enableShutdownHooks();
+
   await app.listen(config.port);
 }
 bootstrap();

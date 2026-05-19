@@ -73,6 +73,8 @@ export const issues = pgTable(
     index("issues_created_at_idx").on(t.createdAt),
     index("issues_workspace_id_created_at_idx").on(t.workspaceId, t.createdAt),
     index("issues_parent_id_idx").on(t.parentId),
+    // GIN index on search_vector is created via manual migration 0007_gin_search_index.sql
+    // Drizzle 0.45.x does not support .using("gin") on custom tsvector columns.
   ],
 );
 
