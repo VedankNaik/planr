@@ -149,7 +149,12 @@ export class CommentsService {
     const comment = await db.transaction(async (tx) => {
       const [created] = await tx
         .insert(comments)
-        .values({ issueId, userId, content: body.content })
+        .values({
+          workspaceId: workspace.id,
+          issueId,
+          userId,
+          content: body.content,
+        })
         .returning();
       if (!created) throw new Error("Failed to create comment");
 

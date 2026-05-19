@@ -9,6 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { issues } from "./issues";
 import { projects } from "./projects";
+import { workspaces } from "./workspaces";
 
 export const cycleStatusEnum = pgEnum("cycle_status", [
   "draft",
@@ -38,6 +39,9 @@ export const cycles = pgTable(
 export const cycleIssues = pgTable(
   "cycle_issues",
   {
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
     cycleId: uuid("cycle_id")
       .notNull()
       .references(() => cycles.id, { onDelete: "cascade" }),
@@ -47,6 +51,7 @@ export const cycleIssues = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.cycleId, t.issueId] }),
+    index("cycle_issues_workspace_id_idx").on(t.workspaceId),
     index("cycle_issues_issue_id_idx").on(t.issueId),
   ],
 );

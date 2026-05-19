@@ -322,7 +322,13 @@ export class CyclesService {
     await db.transaction(async (tx) => {
       await tx
         .insert(cycleIssues)
-        .values(toAdd.map((issueId) => ({ cycleId, issueId })));
+        .values(
+          toAdd.map((issueId) => ({
+            workspaceId: workspace.id,
+            cycleId,
+            issueId,
+          })),
+        );
 
       await this.activityService.record(tx, {
         workspaceId: workspace.id,

@@ -33,12 +33,8 @@ import type { User } from "@planr/db";
 //   Project-scoped: require `projectId` query param.
 //     Verified by assertProjectAccess() (which checks workspace membership).
 //
-// Tables not covered here (need schema migration to add workspace_id):
-//   - comments     (only issue_id — contains sensitive text content)
-//   - issue_labels (only issue_id + label_id — junction IDs only)
-//   - cycle_issues (only cycle_id + issue_id)
-//   - module_issues (only module_id + issue_id)
-// These are served via REST until a migration adds workspace_id.
+// Migration 0006 added workspace_id to comments, issue_labels, cycle_issues,
+// and module_issues — all four are now covered below with workspace-scoped shapes.
 
 type ElectricQuery = {
   workspaceId?: string;
@@ -255,6 +251,72 @@ export class SyncController {
         "params[1]": projectId,
         "params[2]": user.id,
       },
+      query as Record<string, string>,
+    );
+  }
+
+  // ── Workspace-scoped junction tables (workspace_id added in migration 0006) ─
+
+  @Get("comments")
+  async comments(
+    @CurrentUser() user: User,
+    @Query() query: ElectricQuery,
+    @Res() res: Response,
+  ): Promise<void> {
+    const workspaceId = requireWorkspaceId(query);
+    await this.syncService.assertWorkspaceMember(user.id, workspaceId);
+    await this.syncService.proxyShape(
+      res,
+      "comments",
+      { where: "workspace_id = $1", "params[1]": workspaceId },
+      query as Record<string, string>,
+    );
+  }
+
+  @Get("issue-labels")
+  async issueLabels(
+    @CurrentUser() user: User,
+    @Query() query: ElectricQuery,
+    @Res() res: Response,
+  ): Promise<void> {
+    const workspaceId = requireWorkspaceId(query);
+    await this.syncService.assertWorkspaceMember(user.id, workspaceId);
+    await this.syncService.proxyShape(
+      res,
+      "issue_labels",
+      { where: "workspace_id = $1", "params[1]": workspaceId },
+      query as Record<string, string>,
+    );
+  }
+
+  @Get("cycle-issues")
+  async cycleIssues(
+    @CurrentUser() user: User,
+    @Query() query: ElectricQuery,
+    @Res() res: Response,
+  ): Promise<void> {
+    const workspaceId = requireWorkspaceId(query);
+    await this.syncService.assertWorkspaceMember(user.id, workspaceId);
+    await this.syncService.proxyShape(
+      res,
+      "cycle_issues",
+      { where: "workspace_id = $1", "params[1]": workspaceId },
+      query as Record<string, string>,
+    );
+  }
+
+  @Get("module-issues")
+  async moduleIssues(
+    @CurrentUser() user: User,
+    @Query() query: ElectricQuery,
+    @Res() res: Response,
+  ): Promise<void> {
+    const workspaceId = requireWorkspaceId(query);
+    await this.syncService.assertWorkspaceMember(user.id, workspaceId);
+    await this.syncService.proxyShape(
+      res,
+      "module_issues",
+      { where: "workspace_id = $1", "params[1]": workspaceId },
       query as Record<string, string>,
     );
   }

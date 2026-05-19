@@ -286,7 +286,7 @@ describe("AiService", () => {
       const result = await service.breakdownIssue("issue-1");
 
       expect(result.subTasks).toHaveLength(2);
-      expect(result.subTasks[0].title).toBe("Setup OAuth provider");
+      expect(result.subTasks[0]!.title).toBe("Setup OAuth provider");
     });
 
     it("throws NotFoundException when issue not found", async () => {

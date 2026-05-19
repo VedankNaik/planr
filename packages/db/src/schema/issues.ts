@@ -79,6 +79,9 @@ export const issues = pgTable(
 export const issueLabels = pgTable(
   "issue_labels",
   {
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
     issueId: uuid("issue_id")
       .notNull()
       .references(() => issues.id, { onDelete: "cascade" }),
@@ -88,6 +91,7 @@ export const issueLabels = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.issueId, t.labelId] }),
+    index("issue_labels_workspace_id_idx").on(t.workspaceId),
     index("issue_labels_label_id_idx").on(t.labelId),
   ],
 );

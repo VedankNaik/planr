@@ -295,7 +295,13 @@ export class ModulesFeatureService {
     await db.transaction(async (tx) => {
       await tx
         .insert(moduleIssues)
-        .values(toAdd.map((issueId) => ({ moduleId, issueId })));
+        .values(
+          toAdd.map((issueId) => ({
+            workspaceId: workspace.id,
+            moduleId,
+            issueId,
+          })),
+        );
 
       await this.activityService.record(tx, {
         workspaceId: workspace.id,

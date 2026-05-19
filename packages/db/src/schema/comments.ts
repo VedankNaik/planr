@@ -1,11 +1,15 @@
 import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { issues } from "./issues";
 import { users } from "./users";
+import { workspaces } from "./workspaces";
 
 export const comments = pgTable(
   "comments",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
     issueId: uuid("issue_id")
       .notNull()
       .references(() => issues.id, { onDelete: "cascade" }),
@@ -21,6 +25,7 @@ export const comments = pgTable(
       .notNull(),
   },
   (t) => [
+    index("comments_workspace_id_idx").on(t.workspaceId),
     index("comments_issue_id_idx").on(t.issueId),
     index("comments_user_id_idx").on(t.userId),
   ],

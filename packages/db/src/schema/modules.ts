@@ -9,6 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { issues } from "./issues";
 import { projects } from "./projects";
+import { workspaces } from "./workspaces";
 
 export const moduleStatusEnum = pgEnum("module_status", [
   "backlog",
@@ -41,6 +42,9 @@ export const projectModules = pgTable(
 export const moduleIssues = pgTable(
   "module_issues",
   {
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
     moduleId: uuid("module_id")
       .notNull()
       .references(() => projectModules.id, { onDelete: "cascade" }),
@@ -50,6 +54,7 @@ export const moduleIssues = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.moduleId, t.issueId] }),
+    index("module_issues_workspace_id_idx").on(t.workspaceId),
     index("module_issues_issue_id_idx").on(t.issueId),
   ],
 );

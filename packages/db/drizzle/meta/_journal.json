@@ -43,6 +43,13 @@
       "when": 1747094400000,
       "tag": "0005_audit_log_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1779200523261,
+      "tag": "0006_add_workspace_id_to_junction_tables",
+      "breakpoints": true
     }
   ]
 }

@@ -332,7 +332,13 @@ export class IssuesService {
       if (body.labelIds && body.labelIds.length > 0) {
         await tx
           .insert(issueLabels)
-          .values(body.labelIds.map((labelId) => ({ issueId: i.id, labelId })));
+          .values(
+            body.labelIds.map((labelId) => ({
+              workspaceId: workspace.id,
+              issueId: i.id,
+              labelId,
+            })),
+          );
       }
 
       await this.activityService.record(tx, {
@@ -423,7 +429,13 @@ export class IssuesService {
         if (body.labelIds.length > 0) {
           await tx
             .insert(issueLabels)
-            .values(body.labelIds.map((labelId) => ({ issueId, labelId })));
+            .values(
+              body.labelIds.map((labelId) => ({
+                workspaceId: workspace.id,
+                issueId,
+                labelId,
+              })),
+            );
         }
       }
 
@@ -605,7 +617,11 @@ export class IssuesService {
           .where(inArray(issueLabels.issueId, validIds));
         if (update.labelIds.length > 0) {
           const labelRows = validIds.flatMap((issueId) =>
-            update.labelIds!.map((labelId) => ({ issueId, labelId })),
+            update.labelIds!.map((labelId) => ({
+              workspaceId: workspace.id,
+              issueId,
+              labelId,
+            })),
           );
           await tx.insert(issueLabels).values(labelRows);
         }
