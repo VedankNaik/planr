@@ -22,6 +22,7 @@ import { ThrottlerConfigModule } from "./throttler/throttler-config.module";
 import { ThrottlerRedisStorageService } from "./throttler/throttler-redis-storage.service";
 import { QueueModule } from "./queue/queue.module";
 import { AiModule } from "./ai/ai.module";
+import { SyncModule } from "./sync/sync.module";
 
 // ─── Learning: Rate limiting architecture ────────────────────────────────────
 //
@@ -88,6 +89,7 @@ import { AiModule } from "./ai/ai.module";
     WebhooksModule,
     QueueModule,
     AiModule,
+    SyncModule,
   ],
   controllers: [AppController, HealthController],
   providers: [
