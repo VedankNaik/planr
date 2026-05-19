@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from "./routes/__root";
 import { Route as AuthRouteImport } from "./routes/_auth";
 import { Route as AppRouteImport } from "./routes/_app";
 import { Route as AppIndexRouteImport } from "./routes/_app/index";
+import { Route as AuthResetPasswordRouteImport } from "./routes/_auth/reset-password";
 import { Route as AuthRegisterRouteImport } from "./routes/_auth/register";
 import { Route as AuthLoginRouteImport } from "./routes/_auth/login";
+import { Route as AuthForgotPasswordRouteImport } from "./routes/_auth/forgot-password";
 import { Route as AuthAcceptInviteRouteImport } from "./routes/_auth/accept-invite";
 import { Route as AppWorkspaceSlugRouteImport } from "./routes/_app/$workspaceSlug";
 import { Route as AppWorkspaceSlugIndexRouteImport } from "./routes/_app/$workspaceSlug/index";
@@ -47,6 +49,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: "/",
   getParentRoute: () => AppRoute,
 } as any);
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: "/reset-password",
+  path: "/reset-password",
+  getParentRoute: () => AuthRoute,
+} as any);
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: "/register",
   path: "/register",
@@ -55,6 +62,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: "/login",
   path: "/login",
+  getParentRoute: () => AuthRoute,
+} as any);
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: "/forgot-password",
+  path: "/forgot-password",
   getParentRoute: () => AuthRoute,
 } as any);
 const AuthAcceptInviteRoute = AuthAcceptInviteRouteImport.update({
@@ -173,8 +185,10 @@ export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
   "/$workspaceSlug": typeof AppWorkspaceSlugRouteWithChildren;
   "/accept-invite": typeof AuthAcceptInviteRoute;
+  "/forgot-password": typeof AuthForgotPasswordRoute;
   "/login": typeof AuthLoginRoute;
   "/register": typeof AuthRegisterRoute;
+  "/reset-password": typeof AuthResetPasswordRoute;
   "/$workspaceSlug/my-issues": typeof AppWorkspaceSlugMyIssuesRoute;
   "/$workspaceSlug/notifications": typeof AppWorkspaceSlugNotificationsRoute;
   "/$workspaceSlug/projects": typeof AppWorkspaceSlugProjectsRouteWithChildren;
@@ -196,8 +210,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/": typeof AppIndexRoute;
   "/accept-invite": typeof AuthAcceptInviteRoute;
+  "/forgot-password": typeof AuthForgotPasswordRoute;
   "/login": typeof AuthLoginRoute;
   "/register": typeof AuthRegisterRoute;
+  "/reset-password": typeof AuthResetPasswordRoute;
   "/$workspaceSlug/my-issues": typeof AppWorkspaceSlugMyIssuesRoute;
   "/$workspaceSlug/notifications": typeof AppWorkspaceSlugNotificationsRoute;
   "/$workspaceSlug": typeof AppWorkspaceSlugIndexRoute;
@@ -219,8 +235,10 @@ export interface FileRoutesById {
   "/_auth": typeof AuthRouteWithChildren;
   "/_app/$workspaceSlug": typeof AppWorkspaceSlugRouteWithChildren;
   "/_auth/accept-invite": typeof AuthAcceptInviteRoute;
+  "/_auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/_auth/login": typeof AuthLoginRoute;
   "/_auth/register": typeof AuthRegisterRoute;
+  "/_auth/reset-password": typeof AuthResetPasswordRoute;
   "/_app/": typeof AppIndexRoute;
   "/_app/$workspaceSlug/my-issues": typeof AppWorkspaceSlugMyIssuesRoute;
   "/_app/$workspaceSlug/notifications": typeof AppWorkspaceSlugNotificationsRoute;
@@ -246,8 +264,10 @@ export interface FileRouteTypes {
     | "/"
     | "/$workspaceSlug"
     | "/accept-invite"
+    | "/forgot-password"
     | "/login"
     | "/register"
+    | "/reset-password"
     | "/$workspaceSlug/my-issues"
     | "/$workspaceSlug/notifications"
     | "/$workspaceSlug/projects"
@@ -269,8 +289,10 @@ export interface FileRouteTypes {
   to:
     | "/"
     | "/accept-invite"
+    | "/forgot-password"
     | "/login"
     | "/register"
+    | "/reset-password"
     | "/$workspaceSlug/my-issues"
     | "/$workspaceSlug/notifications"
     | "/$workspaceSlug"
@@ -291,8 +313,10 @@ export interface FileRouteTypes {
     | "/_auth"
     | "/_app/$workspaceSlug"
     | "/_auth/accept-invite"
+    | "/_auth/forgot-password"
     | "/_auth/login"
     | "/_auth/register"
+    | "/_auth/reset-password"
     | "/_app/"
     | "/_app/$workspaceSlug/my-issues"
     | "/_app/$workspaceSlug/notifications"
@@ -341,6 +365,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppIndexRouteImport;
       parentRoute: typeof AppRoute;
     };
+    "/_auth/reset-password": {
+      id: "/_auth/reset-password";
+      path: "/reset-password";
+      fullPath: "/reset-password";
+      preLoaderRoute: typeof AuthResetPasswordRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
     "/_auth/register": {
       id: "/_auth/register";
       path: "/register";
@@ -353,6 +384,13 @@ declare module "@tanstack/react-router" {
       path: "/login";
       fullPath: "/login";
       preLoaderRoute: typeof AuthLoginRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_auth/forgot-password": {
+      id: "/_auth/forgot-password";
+      path: "/forgot-password";
+      fullPath: "/forgot-password";
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport;
       parentRoute: typeof AuthRoute;
     };
     "/_auth/accept-invite": {
@@ -591,14 +629,18 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
 interface AuthRouteChildren {
   AuthAcceptInviteRoute: typeof AuthAcceptInviteRoute;
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute;
   AuthLoginRoute: typeof AuthLoginRoute;
   AuthRegisterRoute: typeof AuthRegisterRoute;
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute;
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthAcceptInviteRoute: AuthAcceptInviteRoute,
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
 };
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren);
