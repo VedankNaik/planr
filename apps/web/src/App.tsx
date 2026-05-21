@@ -45,6 +45,16 @@ export default function App() {
                 authClient={authClient}
                 navigate={(options) => router.navigate(options)}
                 Link={Link}
+                basePaths={{ auth: "" }}
+                viewPaths={{
+                  auth: {
+                    signIn: "login",
+                    signUp: "register",
+                    forgotPassword: "forgot-password",
+                    resetPassword: "reset-password",
+                    signOut: "sign-out",
+                  },
+                }}
               >
                 <RouterProvider
                   router={router}

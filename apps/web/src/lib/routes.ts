@@ -14,6 +14,9 @@ export const ROUTES = {
   register: "/register",
   acceptInvite: "/accept-invite",
 
+  // Onboarding — shown to new users before they have a workspace
+  onboarding: "/onboarding",
+
   // Workspace — pathless _app layout strips /_app, URLs start with /$workspaceSlug
   workspace: "/$workspaceSlug",
   myIssues: "/$workspaceSlug/my-issues",

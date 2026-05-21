@@ -7,6 +7,8 @@ import path from "path";
 // tanstackRouter MUST come before react() — it generates routeTree.gen.ts
 // which the React plugin then processes during transform.
 export default defineConfig({
+  // Load .env from monorepo root (apps/web runs with CWD = apps/web/)
+  envDir: path.resolve(__dirname, "../../"),
   plugins: [
     tanstackRouter({ autoCodeSplitting: true }),
     react(),
@@ -16,6 +18,9 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  optimizeDeps: {
+    include: ["@planr/contracts"],
   },
   server: {
     port: 5173,
