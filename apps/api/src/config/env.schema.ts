@@ -8,13 +8,13 @@ export const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
 
   // Database
-  DATABASE_URL: z.string().url(),
+  DATABASE_URL: z.url(),
 
   // Redis
-  REDIS_URL: z.string().url(),
+  REDIS_URL: z.url(),
 
   // ElectricSQL
-  ELECTRIC_URL: z.string().url(),
+  ELECTRIC_URL: z.url(),
 
   // MinIO / S3
   MINIO_ENDPOINT: z.string(),
@@ -29,7 +29,7 @@ export const envSchema = z.object({
 
   // Better Auth
   BETTER_AUTH_SECRET: z.string().min(16),
-  BETTER_AUTH_URL: z.string().url(),
+  BETTER_AUTH_URL: z.url(),
 
   // OAuth (optional in dev)
   GOOGLE_CLIENT_ID: z.string().optional(),
@@ -47,7 +47,7 @@ export const envSchema = z.object({
   SENTRY_DSN: z.string().optional(),
 
   // Frontend (CORS)
-  FRONTEND_URL: z.string().url().default("http://localhost:5173"),
+  FRONTEND_URL: z.url().default("http://localhost:5173"),
 });
 
 export type Env = z.infer<typeof envSchema>;

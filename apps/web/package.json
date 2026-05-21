@@ -24,11 +24,13 @@
     "@tanstack/db": "^0.6.5",
     "@tanstack/electric-db-collection": "^0.3.3",
     "@tanstack/react-db": "^0.1.83",
+    "@tanstack/react-form": "^1.32.0",
     "@tanstack/react-pacer": "^0.22.1",
     "@tanstack/react-query": "^5.100.11",
     "@tanstack/react-router": "^1.169.1",
     "@tanstack/react-store": "^0.11.0",
     "@tanstack/store": "^0.11.0",
+    "@tanstack/zod-form-adapter": "^0.42.1",
     "@ts-rest/react-query": "3.53.0-rc.1",
     "better-auth": "^1.6.9",
     "class-variance-authority": "^0.7.1",
@@ -42,7 +44,8 @@
     "react-dom": "^19.2.5",
     "react-resizable-panels": "^4.11.1",
     "sonner": "^2.0.7",
-    "tailwind-merge": "^3.6.0"
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
