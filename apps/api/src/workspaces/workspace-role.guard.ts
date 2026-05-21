@@ -51,7 +51,7 @@ export class WorkspaceRoleGuard implements CanActivate {
       .switchToHttp()
       .getRequest<Request & { user: User }>();
     const user = request.user;
-    const rawSlug = request.params["slug"];
+    const rawSlug = request.params["workspaceSlug"] ?? request.params["slug"];
     const slug = Array.isArray(rawSlug) ? rawSlug[0] : rawSlug;
 
     if (!slug) {

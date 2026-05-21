@@ -1,9 +1,5 @@
-import { Controller, UseGuards, UseInterceptors } from "@nestjs/common";
-import {
-  TsRestHandler,
-  tsRestHandler,
-  TsRestHandlerInterceptor,
-} from "@ts-rest/nest";
+import { Controller, UseGuards } from "@nestjs/common";
+import { TsRestHandler, tsRestHandler } from "@ts-rest/nest";
 import { webhooksContract } from "@planr/contracts";
 import { AuthGuard } from "../common/guards/auth.guard";
 import { WebhooksService } from "./webhooks.service";
@@ -14,7 +10,6 @@ import {
 
 @Controller()
 @UseGuards(AuthGuard)
-@UseInterceptors(TsRestHandlerInterceptor)
 export class WebhooksController {
   constructor(private readonly webhooksService: WebhooksService) {}
 

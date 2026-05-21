@@ -1,10 +1,6 @@
-import { Controller, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Controller, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
-import {
-  TsRestHandler,
-  tsRestHandler,
-  TsRestHandlerInterceptor,
-} from "@ts-rest/nest";
+import { TsRestHandler, tsRestHandler } from "@ts-rest/nest";
 import { aiContract } from "@planr/contracts";
 import { AuthGuard } from "../common/guards/auth.guard";
 import { AiService } from "./ai.service";
@@ -14,7 +10,6 @@ import { AiService } from "./ai.service";
 @Throttle({ default: { ttl: 60_000, limit: 10 } })
 @Controller()
 @UseGuards(AuthGuard)
-@UseInterceptors(TsRestHandlerInterceptor)
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 

@@ -79,9 +79,11 @@ export function createAuth(config: AuthConfig) {
     }),
 
     advanced: {
-      // Our schema uses UUID columns everywhere. BA's built-in "uuid" mode uses
-      // crypto.randomUUID() internally — cleaner than a manual lambda.
-      generateId: "uuid",
+      // Our schema uses UUID columns everywhere. BA checks advanced.database.generateId
+      // for the "uuid" string and calls crypto.randomUUID() internally.
+      database: {
+        generateId: "uuid",
+      },
 
       defaultCookieAttributes: {
         sameSite: "lax",

@@ -18,12 +18,12 @@ export const WorkspaceSchema = z.object({
 export type Workspace = z.infer<typeof WorkspaceSchema>;
 
 export const CreateWorkspaceSchema = z.object({
-  name: z.string().min(1).max(100),
+  name: z.string().min(1, "Workspace name is required").max(100),
   slug: z
     .string()
-    .min(3)
+    .min(3, "Slug must be at least 3 characters")
     .max(48)
-    .regex(/^[a-z0-9-]+$/),
+    .regex(/^[a-z0-9-]+$/, "Only lowercase letters, numbers, and hyphens"),
   logoUrl: z.url().optional(),
   accentColor: z.string().optional(),
 });
@@ -50,6 +50,12 @@ export const InviteMemberSchema = z.object({
   role: WorkspaceRoleEnum.default("member"),
 });
 export type InviteMember = z.infer<typeof InviteMemberSchema>;
+
+// Form-input schema for the invite email field — allows empty string so the
+// field can be left blank until the user is ready to add or send.
+export const InviteEmailInputSchema = z.object({
+  email: InviteMemberSchema.shape.email.or(z.literal("")),
+});
 
 export const UpdateMemberRoleSchema = z.object({
   role: WorkspaceRoleEnum,

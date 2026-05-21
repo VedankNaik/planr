@@ -16,7 +16,7 @@ import { users } from "./users";
 // a UUID string.
 
 export const sessions = pgTable("sessions", {
-  id: uuid("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   token: text("token").notNull().unique(),
   ipAddress: text("ip_address"),
@@ -38,7 +38,7 @@ export const sessions = pgTable("sessions", {
 // An account links a user to an auth provider (google, github, or "credential"
 // for email/password). One user can have multiple accounts (account linking).
 export const accounts = pgTable("accounts", {
-  id: uuid("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   accountId: text("account_id").notNull(),
   providerId: text("provider_id").notNull(),
   userId: uuid("user_id")
@@ -65,7 +65,7 @@ export const accounts = pgTable("accounts", {
 
 // Short-lived tokens for email verification, password reset, magic links.
 export const verifications = pgTable("verifications", {
-  id: uuid("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   identifier: text("identifier").notNull(), // usually the user's email
   value: text("value").notNull(), // the token/code
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -85,7 +85,7 @@ export const verifications = pgTable("verifications", {
 // Our workspaces table owns product-layer concerns (branding, billing plan).
 
 export const organizations = pgTable("organizations", {
-  id: uuid("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   slug: text("slug").unique(),
   logo: text("logo"),
@@ -99,7 +99,7 @@ export const organizations = pgTable("organizations", {
 // In our app, this maps to workspace membership. We call the Drizzle variable
 // `organizationMembers` and pass it to BA's adapter with key "member".
 export const organizationMembers = pgTable("members", {
-  id: uuid("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   organizationId: uuid("organization_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),
@@ -114,7 +114,7 @@ export const organizationMembers = pgTable("members", {
 
 // Pending email invitations to join a workspace/organization.
 export const organizationInvitations = pgTable("invitations", {
-  id: uuid("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   organizationId: uuid("organization_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),

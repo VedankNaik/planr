@@ -50,6 +50,13 @@
       "when": 1779200523261,
       "tag": "0006_add_workspace_id_to_junction_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1779384598813,
+      "tag": "0007_add_default_random_to_auth_ids",
+      "breakpoints": true
     }
   ]
 }

@@ -42,19 +42,22 @@ import { SyncModule } from "./sync/sync.module";
   imports: [
     AppConfigModule,
     ThrottlerModule.forRootAsync({
-      imports: [ThrottlerConfigModule],
-      inject: [ThrottlerRedisStorageService],
-      useFactory: (storage: ThrottlerRedisStorageService) => ({
+      imports: [ThrottlerConfigModule, AppConfigModule],
+      inject: [ThrottlerRedisStorageService, AppConfigService],
+      useFactory: (
+        storage: ThrottlerRedisStorageService,
+        config: AppConfigService,
+      ) => ({
         throttlers: [
           {
             name: "default",
-            ttl: 60_000, // 1 minute window
-            limit: 100, // 100 req/min per IP
+            ttl: 60_000,
+            limit: config.isDevelopment ? 10_000 : 100,
           },
           {
             name: "auth",
             ttl: 60_000,
-            limit: 5, // 5 req/min per IP — brute-force protection
+            limit: config.isDevelopment ? 10_000 : 5,
           },
         ],
         storage,

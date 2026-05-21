@@ -29,12 +29,12 @@ export const ProjectSchema = z.object({
 export type Project = z.infer<typeof ProjectSchema>;
 
 export const CreateProjectSchema = z.object({
-  name: z.string().min(1).max(100),
+  name: z.string().min(1, "Project name is required").max(100),
   identifier: z
     .string()
-    .min(2)
+    .min(2, "Identifier must be at least 2 characters")
     .max(10)
-    .regex(/^[A-Z0-9]+$/),
+    .regex(/^[A-Z0-9]+$/, "Uppercase letters and numbers only"),
   description: z.string().max(2000).optional(),
   logoUrl: z.url().optional(),
 });

@@ -1,9 +1,5 @@
-import { Controller, UseGuards, UseInterceptors } from "@nestjs/common";
-import {
-  TsRestHandler,
-  tsRestHandler,
-  TsRestHandlerInterceptor,
-} from "@ts-rest/nest";
+import { Controller, UseGuards } from "@nestjs/common";
+import { TsRestHandler, tsRestHandler } from "@ts-rest/nest";
 import { savedViewsContract } from "@planr/contracts";
 import { AuthGuard } from "../common/guards/auth.guard";
 import { SavedViewsService } from "./saved-views.service";
@@ -16,7 +12,6 @@ import type { User } from "@planr/db";
 
 @Controller()
 @UseGuards(AuthGuard)
-@UseInterceptors(TsRestHandlerInterceptor)
 export class SavedViewsController {
   constructor(private readonly savedViewsService: SavedViewsService) {}
 

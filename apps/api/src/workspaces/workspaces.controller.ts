@@ -1,10 +1,6 @@
-import { Controller, UseGuards, UseInterceptors, Req } from "@nestjs/common";
+import { Controller, UseGuards, Req } from "@nestjs/common";
 import type { Request } from "express";
-import {
-  TsRestHandler,
-  tsRestHandler,
-  TsRestHandlerInterceptor,
-} from "@ts-rest/nest";
+import { TsRestHandler, tsRestHandler } from "@ts-rest/nest";
 import { workspacesContract } from "@planr/contracts";
 import { AuthGuard } from "../common/guards/auth.guard";
 import { WorkspacesService } from "./workspaces.service";
@@ -17,7 +13,6 @@ import type { User } from "@planr/db";
 
 @Controller()
 @UseGuards(AuthGuard)
-@UseInterceptors(TsRestHandlerInterceptor)
 export class WorkspacesController {
   constructor(private readonly workspacesService: WorkspacesService) {}
 
