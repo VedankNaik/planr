@@ -166,6 +166,8 @@ _app/                     Authenticated app layout (sidebar + nav)
 
 Detailed best-practice rule sets are in `.agents/skills/`. **Before implementing any code, read the SKILL.md for the relevant domain below, then read the matching convention file for Planr-specific overrides.**
 
+> **Every session:** At the start of any implementation task, identify all relevant skills from the table below and read each SKILL.md in full before writing a single line of code. Do not rely on memory of a skill from a prior session — always re-read the current version.
+
 ### Auto-load rules
 
 | When you are about to...                            | Read this first                                                                       |
@@ -220,6 +222,8 @@ Detailed best-practice rule sets are in `.agents/skills/`. **Before implementing
 
 Convention files in `docs/ai/conventions/` contain **Planr-specific rules and deviations only** — not general best practices (those live in `.agents/skills/`). Read the relevant skill first, then the convention file for project-specific overrides.
 
+> **Every session:** At the start of any implementation task, read every convention file in `docs/ai/conventions/` that is relevant to the domain you are touching. Do not rely on memory from a prior session — conventions evolve and the file is the source of truth.
+
 | File                                               | Skill reference                       | Contains                                                                                                                                    |
 | -------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | [typescript.md](docs/ai/conventions/typescript.md) | —                                     | Type sources, strict rules                                                                                                                  |
@@ -253,7 +257,15 @@ Every feature = Module + Controller + Service + (optional) Guard. Controllers ha
 
 ### TanStack Router Loaders
 
-Route loaders prefetch data via TanStack Query. Use `ensureQueryData` in loaders so navigation is instant.
+Route loaders prefetch data via the ts-rest client. For non-hook loader usage, pass `queryClient` explicitly:
+
+```ts
+const result = await api.workspaces.list.fetchQuery(queryClient, [
+  "workspaces",
+]);
+```
+
+`initQueryClient` is the correct export from `@ts-rest/react-query` — `initTsrReactQuery` does not exist in v3.x.
 
 ### Activity Recording
 

@@ -44,7 +44,14 @@ const { data } = api.issues.list.useQuery({ params: { workspaceId } });
 
 ### Form Validation
 
-Always use `@planr/schemas` Zod schemas with the `zodValidator` adapter — never define validation inline in forms.
+Always use `@planr/schemas` Zod schemas for form validation — never define schemas inline in component files. Pass the schema (or a `.pick()` of it) directly to `validators: { onChange: schema }` on `useForm()`. The `zodValidator` adapter and `validatorAdapter` option are deprecated — Zod 4 implements Standard Schema V1 natively. If a form only covers a subset of fields, use `Schema.pick({ field: true, ... })`. If the form needs a looser constraint than the API schema (e.g. allowing empty string on an optional live input), extend from `Schema.shape.field` rather than duplicating the validation logic.
+
+To subscribe to a form value outside a `form.Field` render prop, use `useStore` from `@tanstack/react-form` — `form.useStore` no longer exists in v1.32+:
+
+```ts
+import { useStore } from "@tanstack/react-form";
+const value = useStore(form.store, (s) => s.values.fieldName);
+```
 
 ### Store Slices
 
