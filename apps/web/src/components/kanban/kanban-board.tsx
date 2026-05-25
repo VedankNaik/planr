@@ -1,0 +1,296 @@
+import { use, useCallback, useMemo, useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCorners,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { useLiveQuery } from "@tanstack/react-db";
+import { toast } from "sonner";
+
+import { useWorkspace } from "@/contexts/workspace-context";
+import { useSession } from "@/lib/auth-client";
+import { DatabaseContext } from "@/lib/database-context";
+import {
+  createProjectCollections,
+  type IssueRow,
+  type StateRow,
+} from "@/lib/db";
+import { api } from "@/lib/api-client";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { IssueCard } from "./issue-card";
+import { KanbanColumn } from "./kanban-column";
+
+// ─── Props ────────────────────────────────────────────────────────────────────
+
+interface KanbanBoardProps {
+  projectId: string;
+  workspaceSlug: string;
+}
+
+// ─── Skeleton ─────────────────────────────────────────────────────────────────
+
+function KanbanSkeleton() {
+  return (
+    <div className="flex h-full gap-3 overflow-x-auto p-4">
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="flex w-72 shrink-0 flex-col gap-2">
+          <Skeleton className="h-9 w-full rounded-md" />
+          {[1, 2, 3].map((j) => (
+            <Skeleton key={j} className="h-20 w-full rounded-md" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── KanbanBoard ──────────────────────────────────────────────────────────────
+
+export function KanbanBoard({ projectId, workspaceSlug }: KanbanBoardProps) {
+  // ── Contexts ────────────────────────────────────────────────────────────────
+  const dbCtx = use(DatabaseContext);
+  const { state: workspaceState } = useWorkspace();
+  const { data: session } = useSession();
+
+  const workspaceId = workspaceState.activeOrganizationId;
+  const userId = session?.user.id;
+
+  // ── Project-scoped collections (states) ─────────────────────────────────────
+  // Memoised on projectId — recreated only when the project changes.
+  const projectCollections = useMemo(() => {
+    if (!workspaceId || !userId) return null;
+    return createProjectCollections(projectId, workspaceId, userId);
+  }, [projectId, workspaceId, userId]);
+
+  // ── Live data ───────────────────────────────────────────────────────────────
+  // Issues: subscribe to whole workspace collection; filter client-side.
+  const { data: issuesRaw, isLoading: issuesLoading } = useLiveQuery(
+    () => dbCtx?.collections?.issues ?? null,
+    [dbCtx?.collections?.issues],
+  );
+
+  // States: project-scoped collection.
+  const { data: statesRaw, isLoading: statesLoading } = useLiveQuery(
+    () => projectCollections?.states ?? null,
+    [projectCollections?.states],
+  );
+
+  // ── Derived data ────────────────────────────────────────────────────────────
+  const projectIssues = useMemo<IssueRow[]>(
+    () =>
+      ((issuesRaw ?? []) as IssueRow[]).filter(
+        (issue) => issue.project_id === projectId,
+      ),
+    [issuesRaw, projectId],
+  );
+
+  const sortedStates = useMemo<StateRow[]>(
+    () =>
+      [...((statesRaw ?? []) as StateRow[])].sort(
+        (a, b) => a.position - b.position,
+      ),
+    [statesRaw],
+  );
+
+  // ── Drag state ──────────────────────────────────────────────────────────────
+  // activeId: the issue id being dragged (null when idle)
+  // optimisticStateMap: overrides Electric-synced state_id during in-flight moves
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [optimisticStateMap, setOptimisticStateMap] = useState<
+    Record<string, string>
+  >({});
+
+  const clearOptimistic = useCallback((issueId: string) => {
+    setOptimisticStateMap((prev) => {
+      const next = { ...prev };
+      delete next[issueId];
+      return next;
+    });
+  }, []);
+
+  // ── Helpers ──────────────────────────────────────────────────────────────────
+  // Effective state for an issue (optimistic override takes precedence).
+  const effectiveStateId = useCallback(
+    (issueId: string): string | null =>
+      optimisticStateMap[issueId] ??
+      projectIssues.find((i) => i.id === issueId)?.state_id ??
+      null,
+    [optimisticStateMap, projectIssues],
+  );
+
+  // Which state does this over-id belong to?
+  // If over-id is a state id → that state. If it's an issue id → that issue's state.
+  const containerStateId = useCallback(
+    (overId: string): string | null => {
+      if (sortedStates.some((s) => s.id === overId)) return overId;
+      return effectiveStateId(overId);
+    },
+    [sortedStates, effectiveStateId],
+  );
+
+  // ── Grouped issues (for columns) ─────────────────────────────────────────────
+  const issuesByState = useMemo<Record<string, IssueRow[]>>(() => {
+    const map: Record<string, IssueRow[]> = {};
+    sortedStates.forEach((s) => {
+      map[s.id] = [];
+    });
+    projectIssues.forEach((issue) => {
+      const sid = optimisticStateMap[issue.id] ?? issue.state_id;
+      if (sid && map[sid]) {
+        map[sid].push(issue);
+      }
+    });
+    return map;
+  }, [projectIssues, sortedStates, optimisticStateMap]);
+
+  const activeIssue = useMemo(
+    () => (activeId ? projectIssues.find((i) => i.id === activeId) : null),
+    [activeId, projectIssues],
+  );
+
+  // ── API mutation ──────────────────────────────────────────────────────────────
+  const { mutate: updateIssue } = api.issues.update.useMutation();
+
+  // ── DnD sensors ──────────────────────────────────────────────────────────────
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      // 8px movement threshold prevents accidental drags on click
+      activationConstraint: { distance: 8 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  // ── Handlers ─────────────────────────────────────────────────────────────────
+
+  const handleDragStart = useCallback(({ active }: DragStartEvent) => {
+    setActiveId(active.id as string);
+  }, []);
+
+  const handleDragOver = useCallback(
+    ({ active, over }: DragOverEvent) => {
+      if (!over) return;
+
+      const activeIssueId = active.id as string;
+      const overId = over.id as string;
+
+      const fromStateId = effectiveStateId(activeIssueId);
+      const toStateId = containerStateId(overId);
+
+      // Only update if moving to a different column
+      if (toStateId && toStateId !== fromStateId) {
+        setOptimisticStateMap((prev) => ({
+          ...prev,
+          [activeIssueId]: toStateId,
+        }));
+      }
+    },
+    [effectiveStateId, containerStateId],
+  );
+
+  const handleDragEnd = useCallback(
+    ({ active, over }: DragEndEvent) => {
+      setActiveId(null);
+
+      const activeIssueId = active.id as string;
+      const originalStateId = projectIssues.find(
+        (i) => i.id === activeIssueId,
+      )?.state_id;
+      const newStateId = optimisticStateMap[activeIssueId];
+
+      // No column change or cancelled drag
+      if (!over || !newStateId || newStateId === originalStateId) {
+        clearOptimistic(activeIssueId);
+        return;
+      }
+
+      // Commit the state change via API
+      updateIssue(
+        {
+          params: { workspaceSlug, projectId, issueId: activeIssueId },
+          body: { stateId: newStateId },
+        },
+        {
+          onSuccess: () => {
+            // Electric will propagate the authoritative update; clear override
+            clearOptimistic(activeIssueId);
+          },
+          onError: () => {
+            clearOptimistic(activeIssueId);
+            toast.error("Failed to update issue status. Please try again.");
+          },
+        },
+      );
+    },
+    [
+      projectIssues,
+      optimisticStateMap,
+      updateIssue,
+      workspaceSlug,
+      projectId,
+      clearOptimistic,
+    ],
+  );
+
+  const handleDragCancel = useCallback(() => {
+    setActiveId(null);
+    setOptimisticStateMap({});
+  }, []);
+
+  // ── Render ────────────────────────────────────────────────────────────────────
+
+  if (issuesLoading || statesLoading) {
+    return <KanbanSkeleton />;
+  }
+
+  if (sortedStates.length === 0) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <p className="text-sm text-muted-foreground">
+          No states configured. Add states in project settings.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      {/* Horizontal scrollable board */}
+      <div
+        className="flex h-full gap-3 overflow-x-auto p-4 pb-6"
+        role="region"
+        aria-label="Kanban board"
+      >
+        {sortedStates.map((state) => (
+          <KanbanColumn
+            key={state.id}
+            state={state}
+            issues={issuesByState[state.id] ?? []}
+          />
+        ))}
+      </div>
+
+      {/* Drag overlay — floating ghost card while dragging */}
+      <DragOverlay dropAnimation={null}>
+        {activeIssue ? <IssueCard issue={activeIssue} isOverlay /> : null}
+      </DragOverlay>
+    </DndContext>
+  );
+}

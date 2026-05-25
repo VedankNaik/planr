@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { KanbanBoard } from "@/components/kanban/kanban-board";
 
 export const Route = createFileRoute(
   "/_app/$workspaceSlug/projects/$projectId/",
@@ -7,11 +8,11 @@ export const Route = createFileRoute(
 });
 
 function ProjectBoardPage() {
-  const { projectId } = Route.useParams();
+  const { projectId, workspaceSlug } = Route.useParams();
+
   return (
-    <main style={{ padding: 24 }}>
-      <h1>Board — {projectId}</h1>
-      {/* TODO Task 30: kanban board with dnd-kit, columns per state */}
-    </main>
+    <div className="flex h-full flex-col overflow-hidden">
+      <KanbanBoard projectId={projectId} workspaceSlug={workspaceSlug} />
+    </div>
   );
 }
