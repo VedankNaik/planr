@@ -178,7 +178,7 @@ Detailed best-practice rule sets are in `.agents/skills/`. **Before implementing
 | Implement TanStack DB collections (Task 22)         | `.agents/skills/tanstack-db/SKILL.md`                                                 |
 | Implement routing (Task 23)                         | `.agents/skills/tanstack-router/SKILL.md`                                             |
 | Implement API queries / mutations (Task 24)         | `.agents/skills/tanstack-query/SKILL.md`                                              |
-| Build any UI component                              | `.agents/skills/ui-ux-pro-max/SKILL.md`                                               |
+| Build any UI component                              | `.agents/skills/ui-ux-pro-max/SKILL.md` + `docs/ai/conventions/ui.md`                 |
 | Set up design system / Tailwind (Task 26)           | `.agents/skills/tailwind-design-system/SKILL.md` + `.agents/skills/shadcn/SKILL.md`   |
 | Build forms (Task 27+)                              | `.agents/skills/tanstack-form/SKILL.md`                                               |
 | Build rich text editor (Task 31)                    | `.agents/skills/tiptap/SKILL.md`                                                      |
@@ -230,6 +230,7 @@ Convention files in `docs/ai/conventions/` contain **Planr-specific rules and de
 | testing                                    | `playwright-best-practices` skill     | File locations: unit tests next to source, E2E in `apps/web/e2e/`. Each test creates own workspace via API. Run against local Docker stack. |
 | [activity.md](conventions/activity.md)     | —                                     | Atomic activity writes, `ActivityService.record(tx, ...)`, verb naming table                                                                |
 | [code-style.md](conventions/code-style.md) | —                                     | Prettier, ESLint, naming                                                                                                                    |
+| [ui.md](conventions/ui.md)                 | `ui-ux-pro-max`                       | Mobile-first layout, breakpoints, sidebar pattern, Base UI `render` prop, touch targets, spacing tokens                                     |
 | [git.md](conventions/git.md)               | —                                     | Commit format, branch naming                                                                                                                |
 
 ---

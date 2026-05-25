@@ -1,15 +1,25 @@
-// Layout route for /$workspaceSlug — renders the sidebar + main content area.
-// All workspace routes nest inside this layout.
+// ─── Workspace Layout ─────────────────────────────────────────────────────────
 //
-// Workspace guard: verifies the slug from the URL belongs to the user.
-// TODO Task 24: query API for workspace by slug; throw notFound() if absent
-//   or if the current user is not a member.
+// Root layout for all /$workspaceSlug/* routes.
 //
-// Sidebar UI is a minimal placeholder — full sidebar comes in Task 29.
-// shadcn/ui components (ResizablePanelGroup, etc.) added in Task 26.
+// Responsive sidebar:
+//   Mobile  (< md / 768px): hidden, MobileTopBar + MobileSidebar Sheet drawer
+//   Tablet  (md-lg): aside auto-collapsed (icon-only) on first load
+//   Desktop (lg+): aside expanded
+//
+// TODO Task 24: add workspace guard — query API for slug, throw notFound() if
+//   absent or current user is not a member.
 
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
-import { ROUTES } from "../../lib/routes";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+import {
+  WorkspaceSidebar,
+  MobileSidebar,
+  MobileTopBar,
+} from "@/components/layout/workspace-sidebar";
+import { workspaceActions } from "@/stores/workspace.store";
+import { uiActions } from "@/stores/ui.store";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export const Route = createFileRoute("/_app/$workspaceSlug")({
   component: WorkspaceLayout,
@@ -17,49 +27,42 @@ export const Route = createFileRoute("/_app/$workspaceSlug")({
 
 function WorkspaceLayout() {
   const { workspaceSlug } = Route.useParams();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Persist slug for instant redirect on next load
+  useEffect(() => {
+    workspaceActions.setLastWorkspaceSlug(workspaceSlug);
+  }, [workspaceSlug]);
+
+  // Auto-collapse sidebar on tablet; expand on desktop
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  useEffect(() => {
+    uiActions.setSidebarCollapsed(!isDesktop);
+  }, [isDesktop]);
 
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
-      <WorkspaceSidebar workspaceSlug={workspaceSlug} />
-      <main style={{ flex: 1, overflow: "auto" }}>
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background md:flex-row">
+      {/* Desktop sidebar — hidden on mobile */}
+      <div className="hidden md:flex">
+        <WorkspaceSidebar workspaceSlug={workspaceSlug} />
+      </div>
+
+      {/* Mobile: top bar + Sheet drawer */}
+      <MobileTopBar
+        workspaceSlug={workspaceSlug}
+        open={mobileNavOpen}
+        onOpenChange={setMobileNavOpen}
+      />
+      <MobileSidebar
+        workspaceSlug={workspaceSlug}
+        open={mobileNavOpen}
+        onOpenChange={setMobileNavOpen}
+      />
+
+      {/* Main content */}
+      <main className="flex min-w-0 flex-1 flex-col overflow-auto">
         <Outlet />
       </main>
     </div>
-  );
-}
-
-function WorkspaceSidebar({ workspaceSlug }: { workspaceSlug: string }) {
-  return (
-    <nav
-      style={{
-        width: 240,
-        borderRight: "1px solid #e5e7eb",
-        padding: "16px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "4px",
-      }}
-    >
-      <p style={{ fontWeight: 600, marginBottom: 8 }}>{workspaceSlug}</p>
-
-      <Link to={ROUTES.workspace} params={{ workspaceSlug }}>
-        Dashboard
-      </Link>
-      <Link to={ROUTES.myIssues} params={{ workspaceSlug }}>
-        My Issues
-      </Link>
-      <Link to={ROUTES.projects} params={{ workspaceSlug }}>
-        Projects
-      </Link>
-      <Link to={ROUTES.notifications} params={{ workspaceSlug }}>
-        Notifications
-      </Link>
-      <Link to={ROUTES.settings} params={{ workspaceSlug }}>
-        Settings
-      </Link>
-
-      {/* TODO Task 29: full sidebar with workspace switcher, project list,
-          collapsible sections, user menu, active state highlighting */}
-    </nav>
   );
 }
