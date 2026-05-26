@@ -8,552 +8,573 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/_auth'
-import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
-import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
-import { Route as AuthLoginRouteImport } from './routes/_auth/login'
-import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
-import { Route as AuthAcceptInviteRouteImport } from './routes/_auth/accept-invite'
-import { Route as AppOnboardingRouteImport } from './routes/_app/onboarding'
-import { Route as AppWorkspaceSlugRouteImport } from './routes/_app/$workspaceSlug'
-import { Route as AppWorkspaceSlugIndexRouteImport } from './routes/_app/$workspaceSlug/index'
-import { Route as AppWorkspaceSlugSettingsRouteImport } from './routes/_app/$workspaceSlug/settings'
-import { Route as AppWorkspaceSlugProjectsRouteImport } from './routes/_app/$workspaceSlug/projects'
-import { Route as AppWorkspaceSlugNotificationsRouteImport } from './routes/_app/$workspaceSlug/notifications'
-import { Route as AppWorkspaceSlugMyIssuesRouteImport } from './routes/_app/$workspaceSlug/my-issues'
-import { Route as AppWorkspaceSlugSettingsIndexRouteImport } from './routes/_app/$workspaceSlug/settings/index'
-import { Route as AppWorkspaceSlugProjectsIndexRouteImport } from './routes/_app/$workspaceSlug/projects/index'
-import { Route as AppWorkspaceSlugSettingsWebhooksRouteImport } from './routes/_app/$workspaceSlug/settings/webhooks'
-import { Route as AppWorkspaceSlugSettingsMembersRouteImport } from './routes/_app/$workspaceSlug/settings/members'
-import { Route as AppWorkspaceSlugSettingsLabelsRouteImport } from './routes/_app/$workspaceSlug/settings/labels'
-import { Route as AppWorkspaceSlugSettingsBillingRouteImport } from './routes/_app/$workspaceSlug/settings/billing'
-import { Route as AppWorkspaceSlugProjectsProjectIdRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId'
-import { Route as AppWorkspaceSlugProjectsProjectIdIndexRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId/index'
-import { Route as AppWorkspaceSlugProjectsProjectIdSettingsRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId/settings'
-import { Route as AppWorkspaceSlugProjectsProjectIdListRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId/list'
-import { Route as AppWorkspaceSlugProjectsProjectIdModulesModuleIdRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId/modules/$moduleId'
-import { Route as AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as AuthRouteImport } from "./routes/_auth";
+import { Route as AppRouteImport } from "./routes/_app";
+import { Route as AppIndexRouteImport } from "./routes/_app/index";
+import { Route as AuthResetPasswordRouteImport } from "./routes/_auth/reset-password";
+import { Route as AuthRegisterRouteImport } from "./routes/_auth/register";
+import { Route as AuthLoginRouteImport } from "./routes/_auth/login";
+import { Route as AuthForgotPasswordRouteImport } from "./routes/_auth/forgot-password";
+import { Route as AuthAcceptInviteRouteImport } from "./routes/_auth/accept-invite";
+import { Route as AppOnboardingRouteImport } from "./routes/_app/onboarding";
+import { Route as AppWorkspaceSlugRouteImport } from "./routes/_app/$workspaceSlug";
+import { Route as AppWorkspaceSlugIndexRouteImport } from "./routes/_app/$workspaceSlug/index";
+import { Route as AppWorkspaceSlugSettingsRouteImport } from "./routes/_app/$workspaceSlug/settings";
+import { Route as AppWorkspaceSlugProjectsRouteImport } from "./routes/_app/$workspaceSlug/projects";
+import { Route as AppWorkspaceSlugNotificationsRouteImport } from "./routes/_app/$workspaceSlug/notifications";
+import { Route as AppWorkspaceSlugMyIssuesRouteImport } from "./routes/_app/$workspaceSlug/my-issues";
+import { Route as AppWorkspaceSlugSettingsIndexRouteImport } from "./routes/_app/$workspaceSlug/settings/index";
+import { Route as AppWorkspaceSlugProjectsIndexRouteImport } from "./routes/_app/$workspaceSlug/projects/index";
+import { Route as AppWorkspaceSlugSettingsWebhooksRouteImport } from "./routes/_app/$workspaceSlug/settings/webhooks";
+import { Route as AppWorkspaceSlugSettingsMembersRouteImport } from "./routes/_app/$workspaceSlug/settings/members";
+import { Route as AppWorkspaceSlugSettingsLabelsRouteImport } from "./routes/_app/$workspaceSlug/settings/labels";
+import { Route as AppWorkspaceSlugSettingsBillingRouteImport } from "./routes/_app/$workspaceSlug/settings/billing";
+import { Route as AppWorkspaceSlugProjectsProjectIdRouteImport } from "./routes/_app/$workspaceSlug/projects/$projectId";
+import { Route as AppWorkspaceSlugProjectsProjectIdIndexRouteImport } from "./routes/_app/$workspaceSlug/projects/$projectId/index";
+import { Route as AppWorkspaceSlugProjectsProjectIdSettingsRouteImport } from "./routes/_app/$workspaceSlug/projects/$projectId/settings";
+import { Route as AppWorkspaceSlugProjectsProjectIdListRouteImport } from "./routes/_app/$workspaceSlug/projects/$projectId/list";
+import { Route as AppWorkspaceSlugProjectsProjectIdModulesModuleIdRouteImport } from "./routes/_app/$workspaceSlug/projects/$projectId/modules/$moduleId";
+import { Route as AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRouteImport } from "./routes/_app/$workspaceSlug/projects/$projectId/issues/$issueId";
+import { Route as AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRouteImport } from "./routes/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId";
 
 const AuthRoute = AuthRouteImport.update({
-  id: '/_auth',
+  id: "/_auth",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AppRoute = AppRouteImport.update({
-  id: '/_app',
+  id: "/_app",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AppIndexRoute = AppIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+  id: "/reset-password",
+  path: "/reset-password",
   getParentRoute: () => AuthRoute,
-} as any)
+} as any);
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
+  id: "/register",
+  path: "/register",
   getParentRoute: () => AuthRoute,
-} as any)
+} as any);
 const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+  id: "/login",
+  path: "/login",
   getParentRoute: () => AuthRoute,
-} as any)
+} as any);
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+  id: "/forgot-password",
+  path: "/forgot-password",
   getParentRoute: () => AuthRoute,
-} as any)
+} as any);
 const AuthAcceptInviteRoute = AuthAcceptInviteRouteImport.update({
-  id: '/accept-invite',
-  path: '/accept-invite',
+  id: "/accept-invite",
+  path: "/accept-invite",
   getParentRoute: () => AuthRoute,
-} as any)
+} as any);
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+  id: "/onboarding",
+  path: "/onboarding",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AppWorkspaceSlugRoute = AppWorkspaceSlugRouteImport.update({
-  id: '/$workspaceSlug',
-  path: '/$workspaceSlug',
+  id: "/$workspaceSlug",
+  path: "/$workspaceSlug",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AppWorkspaceSlugIndexRoute = AppWorkspaceSlugIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => AppWorkspaceSlugRoute,
-} as any)
+} as any);
 const AppWorkspaceSlugSettingsRoute =
   AppWorkspaceSlugSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
+    id: "/settings",
+    path: "/settings",
     getParentRoute: () => AppWorkspaceSlugRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugProjectsRoute =
   AppWorkspaceSlugProjectsRouteImport.update({
-    id: '/projects',
-    path: '/projects',
+    id: "/projects",
+    path: "/projects",
     getParentRoute: () => AppWorkspaceSlugRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugNotificationsRoute =
   AppWorkspaceSlugNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
+    id: "/notifications",
+    path: "/notifications",
     getParentRoute: () => AppWorkspaceSlugRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugMyIssuesRoute =
   AppWorkspaceSlugMyIssuesRouteImport.update({
-    id: '/my-issues',
-    path: '/my-issues',
+    id: "/my-issues",
+    path: "/my-issues",
     getParentRoute: () => AppWorkspaceSlugRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugSettingsIndexRoute =
   AppWorkspaceSlugSettingsIndexRouteImport.update({
-    id: '/',
-    path: '/',
+    id: "/",
+    path: "/",
     getParentRoute: () => AppWorkspaceSlugSettingsRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugProjectsIndexRoute =
   AppWorkspaceSlugProjectsIndexRouteImport.update({
-    id: '/',
-    path: '/',
+    id: "/",
+    path: "/",
     getParentRoute: () => AppWorkspaceSlugProjectsRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugSettingsWebhooksRoute =
   AppWorkspaceSlugSettingsWebhooksRouteImport.update({
-    id: '/webhooks',
-    path: '/webhooks',
+    id: "/webhooks",
+    path: "/webhooks",
     getParentRoute: () => AppWorkspaceSlugSettingsRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugSettingsMembersRoute =
   AppWorkspaceSlugSettingsMembersRouteImport.update({
-    id: '/members',
-    path: '/members',
+    id: "/members",
+    path: "/members",
     getParentRoute: () => AppWorkspaceSlugSettingsRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugSettingsLabelsRoute =
   AppWorkspaceSlugSettingsLabelsRouteImport.update({
-    id: '/labels',
-    path: '/labels',
+    id: "/labels",
+    path: "/labels",
     getParentRoute: () => AppWorkspaceSlugSettingsRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugSettingsBillingRoute =
   AppWorkspaceSlugSettingsBillingRouteImport.update({
-    id: '/billing',
-    path: '/billing',
+    id: "/billing",
+    path: "/billing",
     getParentRoute: () => AppWorkspaceSlugSettingsRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugProjectsProjectIdRoute =
   AppWorkspaceSlugProjectsProjectIdRouteImport.update({
-    id: '/$projectId',
-    path: '/$projectId',
+    id: "/$projectId",
+    path: "/$projectId",
     getParentRoute: () => AppWorkspaceSlugProjectsRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugProjectsProjectIdIndexRoute =
   AppWorkspaceSlugProjectsProjectIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
+    id: "/",
+    path: "/",
     getParentRoute: () => AppWorkspaceSlugProjectsProjectIdRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugProjectsProjectIdSettingsRoute =
   AppWorkspaceSlugProjectsProjectIdSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
+    id: "/settings",
+    path: "/settings",
     getParentRoute: () => AppWorkspaceSlugProjectsProjectIdRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugProjectsProjectIdListRoute =
   AppWorkspaceSlugProjectsProjectIdListRouteImport.update({
-    id: '/list',
-    path: '/list',
+    id: "/list",
+    path: "/list",
     getParentRoute: () => AppWorkspaceSlugProjectsProjectIdRoute,
-  } as any)
+  } as any);
 const AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute =
   AppWorkspaceSlugProjectsProjectIdModulesModuleIdRouteImport.update({
-    id: '/modules/$moduleId',
-    path: '/modules/$moduleId',
+    id: "/modules/$moduleId",
+    path: "/modules/$moduleId",
     getParentRoute: () => AppWorkspaceSlugProjectsProjectIdRoute,
-  } as any)
+  } as any);
+const AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute =
+  AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRouteImport.update({
+    id: "/issues/$issueId",
+    path: "/issues/$issueId",
+    getParentRoute: () => AppWorkspaceSlugProjectsProjectIdRoute,
+  } as any);
 const AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute =
   AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRouteImport.update({
-    id: '/cycles/$cycleId',
-    path: '/cycles/$cycleId',
+    id: "/cycles/$cycleId",
+    path: "/cycles/$cycleId",
     getParentRoute: () => AppWorkspaceSlugProjectsProjectIdRoute,
-  } as any)
+  } as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
-  '/$workspaceSlug': typeof AppWorkspaceSlugRouteWithChildren
-  '/onboarding': typeof AppOnboardingRoute
-  '/accept-invite': typeof AuthAcceptInviteRoute
-  '/forgot-password': typeof AuthForgotPasswordRoute
-  '/login': typeof AuthLoginRoute
-  '/register': typeof AuthRegisterRoute
-  '/reset-password': typeof AuthResetPasswordRoute
-  '/$workspaceSlug/my-issues': typeof AppWorkspaceSlugMyIssuesRoute
-  '/$workspaceSlug/notifications': typeof AppWorkspaceSlugNotificationsRoute
-  '/$workspaceSlug/projects': typeof AppWorkspaceSlugProjectsRouteWithChildren
-  '/$workspaceSlug/settings': typeof AppWorkspaceSlugSettingsRouteWithChildren
-  '/$workspaceSlug/': typeof AppWorkspaceSlugIndexRoute
-  '/$workspaceSlug/projects/$projectId': typeof AppWorkspaceSlugProjectsProjectIdRouteWithChildren
-  '/$workspaceSlug/settings/billing': typeof AppWorkspaceSlugSettingsBillingRoute
-  '/$workspaceSlug/settings/labels': typeof AppWorkspaceSlugSettingsLabelsRoute
-  '/$workspaceSlug/settings/members': typeof AppWorkspaceSlugSettingsMembersRoute
-  '/$workspaceSlug/settings/webhooks': typeof AppWorkspaceSlugSettingsWebhooksRoute
-  '/$workspaceSlug/projects/': typeof AppWorkspaceSlugProjectsIndexRoute
-  '/$workspaceSlug/settings/': typeof AppWorkspaceSlugSettingsIndexRoute
-  '/$workspaceSlug/projects/$projectId/list': typeof AppWorkspaceSlugProjectsProjectIdListRoute
-  '/$workspaceSlug/projects/$projectId/settings': typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute
-  '/$workspaceSlug/projects/$projectId/': typeof AppWorkspaceSlugProjectsProjectIdIndexRoute
-  '/$workspaceSlug/projects/$projectId/cycles/$cycleId': typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute
-  '/$workspaceSlug/projects/$projectId/modules/$moduleId': typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute
+  "/": typeof AppIndexRoute;
+  "/$workspaceSlug": typeof AppWorkspaceSlugRouteWithChildren;
+  "/onboarding": typeof AppOnboardingRoute;
+  "/accept-invite": typeof AuthAcceptInviteRoute;
+  "/forgot-password": typeof AuthForgotPasswordRoute;
+  "/login": typeof AuthLoginRoute;
+  "/register": typeof AuthRegisterRoute;
+  "/reset-password": typeof AuthResetPasswordRoute;
+  "/$workspaceSlug/my-issues": typeof AppWorkspaceSlugMyIssuesRoute;
+  "/$workspaceSlug/notifications": typeof AppWorkspaceSlugNotificationsRoute;
+  "/$workspaceSlug/projects": typeof AppWorkspaceSlugProjectsRouteWithChildren;
+  "/$workspaceSlug/settings": typeof AppWorkspaceSlugSettingsRouteWithChildren;
+  "/$workspaceSlug/": typeof AppWorkspaceSlugIndexRoute;
+  "/$workspaceSlug/projects/$projectId": typeof AppWorkspaceSlugProjectsProjectIdRouteWithChildren;
+  "/$workspaceSlug/settings/billing": typeof AppWorkspaceSlugSettingsBillingRoute;
+  "/$workspaceSlug/settings/labels": typeof AppWorkspaceSlugSettingsLabelsRoute;
+  "/$workspaceSlug/settings/members": typeof AppWorkspaceSlugSettingsMembersRoute;
+  "/$workspaceSlug/settings/webhooks": typeof AppWorkspaceSlugSettingsWebhooksRoute;
+  "/$workspaceSlug/projects/": typeof AppWorkspaceSlugProjectsIndexRoute;
+  "/$workspaceSlug/settings/": typeof AppWorkspaceSlugSettingsIndexRoute;
+  "/$workspaceSlug/projects/$projectId/list": typeof AppWorkspaceSlugProjectsProjectIdListRoute;
+  "/$workspaceSlug/projects/$projectId/settings": typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute;
+  "/$workspaceSlug/projects/$projectId/": typeof AppWorkspaceSlugProjectsProjectIdIndexRoute;
+  "/$workspaceSlug/projects/$projectId/cycles/$cycleId": typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute;
+  "/$workspaceSlug/projects/$projectId/issues/$issueId": typeof AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute;
+  "/$workspaceSlug/projects/$projectId/modules/$moduleId": typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof AppIndexRoute
-  '/onboarding': typeof AppOnboardingRoute
-  '/accept-invite': typeof AuthAcceptInviteRoute
-  '/forgot-password': typeof AuthForgotPasswordRoute
-  '/login': typeof AuthLoginRoute
-  '/register': typeof AuthRegisterRoute
-  '/reset-password': typeof AuthResetPasswordRoute
-  '/$workspaceSlug/my-issues': typeof AppWorkspaceSlugMyIssuesRoute
-  '/$workspaceSlug/notifications': typeof AppWorkspaceSlugNotificationsRoute
-  '/$workspaceSlug': typeof AppWorkspaceSlugIndexRoute
-  '/$workspaceSlug/settings/billing': typeof AppWorkspaceSlugSettingsBillingRoute
-  '/$workspaceSlug/settings/labels': typeof AppWorkspaceSlugSettingsLabelsRoute
-  '/$workspaceSlug/settings/members': typeof AppWorkspaceSlugSettingsMembersRoute
-  '/$workspaceSlug/settings/webhooks': typeof AppWorkspaceSlugSettingsWebhooksRoute
-  '/$workspaceSlug/projects': typeof AppWorkspaceSlugProjectsIndexRoute
-  '/$workspaceSlug/settings': typeof AppWorkspaceSlugSettingsIndexRoute
-  '/$workspaceSlug/projects/$projectId/list': typeof AppWorkspaceSlugProjectsProjectIdListRoute
-  '/$workspaceSlug/projects/$projectId/settings': typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute
-  '/$workspaceSlug/projects/$projectId': typeof AppWorkspaceSlugProjectsProjectIdIndexRoute
-  '/$workspaceSlug/projects/$projectId/cycles/$cycleId': typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute
-  '/$workspaceSlug/projects/$projectId/modules/$moduleId': typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute
+  "/": typeof AppIndexRoute;
+  "/onboarding": typeof AppOnboardingRoute;
+  "/accept-invite": typeof AuthAcceptInviteRoute;
+  "/forgot-password": typeof AuthForgotPasswordRoute;
+  "/login": typeof AuthLoginRoute;
+  "/register": typeof AuthRegisterRoute;
+  "/reset-password": typeof AuthResetPasswordRoute;
+  "/$workspaceSlug/my-issues": typeof AppWorkspaceSlugMyIssuesRoute;
+  "/$workspaceSlug/notifications": typeof AppWorkspaceSlugNotificationsRoute;
+  "/$workspaceSlug": typeof AppWorkspaceSlugIndexRoute;
+  "/$workspaceSlug/settings/billing": typeof AppWorkspaceSlugSettingsBillingRoute;
+  "/$workspaceSlug/settings/labels": typeof AppWorkspaceSlugSettingsLabelsRoute;
+  "/$workspaceSlug/settings/members": typeof AppWorkspaceSlugSettingsMembersRoute;
+  "/$workspaceSlug/settings/webhooks": typeof AppWorkspaceSlugSettingsWebhooksRoute;
+  "/$workspaceSlug/projects": typeof AppWorkspaceSlugProjectsIndexRoute;
+  "/$workspaceSlug/settings": typeof AppWorkspaceSlugSettingsIndexRoute;
+  "/$workspaceSlug/projects/$projectId/list": typeof AppWorkspaceSlugProjectsProjectIdListRoute;
+  "/$workspaceSlug/projects/$projectId/settings": typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute;
+  "/$workspaceSlug/projects/$projectId": typeof AppWorkspaceSlugProjectsProjectIdIndexRoute;
+  "/$workspaceSlug/projects/$projectId/cycles/$cycleId": typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute;
+  "/$workspaceSlug/projects/$projectId/issues/$issueId": typeof AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute;
+  "/$workspaceSlug/projects/$projectId/modules/$moduleId": typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/_app': typeof AppRouteWithChildren
-  '/_auth': typeof AuthRouteWithChildren
-  '/_app/$workspaceSlug': typeof AppWorkspaceSlugRouteWithChildren
-  '/_app/onboarding': typeof AppOnboardingRoute
-  '/_auth/accept-invite': typeof AuthAcceptInviteRoute
-  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
-  '/_auth/login': typeof AuthLoginRoute
-  '/_auth/register': typeof AuthRegisterRoute
-  '/_auth/reset-password': typeof AuthResetPasswordRoute
-  '/_app/': typeof AppIndexRoute
-  '/_app/$workspaceSlug/my-issues': typeof AppWorkspaceSlugMyIssuesRoute
-  '/_app/$workspaceSlug/notifications': typeof AppWorkspaceSlugNotificationsRoute
-  '/_app/$workspaceSlug/projects': typeof AppWorkspaceSlugProjectsRouteWithChildren
-  '/_app/$workspaceSlug/settings': typeof AppWorkspaceSlugSettingsRouteWithChildren
-  '/_app/$workspaceSlug/': typeof AppWorkspaceSlugIndexRoute
-  '/_app/$workspaceSlug/projects/$projectId': typeof AppWorkspaceSlugProjectsProjectIdRouteWithChildren
-  '/_app/$workspaceSlug/settings/billing': typeof AppWorkspaceSlugSettingsBillingRoute
-  '/_app/$workspaceSlug/settings/labels': typeof AppWorkspaceSlugSettingsLabelsRoute
-  '/_app/$workspaceSlug/settings/members': typeof AppWorkspaceSlugSettingsMembersRoute
-  '/_app/$workspaceSlug/settings/webhooks': typeof AppWorkspaceSlugSettingsWebhooksRoute
-  '/_app/$workspaceSlug/projects/': typeof AppWorkspaceSlugProjectsIndexRoute
-  '/_app/$workspaceSlug/settings/': typeof AppWorkspaceSlugSettingsIndexRoute
-  '/_app/$workspaceSlug/projects/$projectId/list': typeof AppWorkspaceSlugProjectsProjectIdListRoute
-  '/_app/$workspaceSlug/projects/$projectId/settings': typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute
-  '/_app/$workspaceSlug/projects/$projectId/': typeof AppWorkspaceSlugProjectsProjectIdIndexRoute
-  '/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId': typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute
-  '/_app/$workspaceSlug/projects/$projectId/modules/$moduleId': typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute
+  __root__: typeof rootRouteImport;
+  "/_app": typeof AppRouteWithChildren;
+  "/_auth": typeof AuthRouteWithChildren;
+  "/_app/$workspaceSlug": typeof AppWorkspaceSlugRouteWithChildren;
+  "/_app/onboarding": typeof AppOnboardingRoute;
+  "/_auth/accept-invite": typeof AuthAcceptInviteRoute;
+  "/_auth/forgot-password": typeof AuthForgotPasswordRoute;
+  "/_auth/login": typeof AuthLoginRoute;
+  "/_auth/register": typeof AuthRegisterRoute;
+  "/_auth/reset-password": typeof AuthResetPasswordRoute;
+  "/_app/": typeof AppIndexRoute;
+  "/_app/$workspaceSlug/my-issues": typeof AppWorkspaceSlugMyIssuesRoute;
+  "/_app/$workspaceSlug/notifications": typeof AppWorkspaceSlugNotificationsRoute;
+  "/_app/$workspaceSlug/projects": typeof AppWorkspaceSlugProjectsRouteWithChildren;
+  "/_app/$workspaceSlug/settings": typeof AppWorkspaceSlugSettingsRouteWithChildren;
+  "/_app/$workspaceSlug/": typeof AppWorkspaceSlugIndexRoute;
+  "/_app/$workspaceSlug/projects/$projectId": typeof AppWorkspaceSlugProjectsProjectIdRouteWithChildren;
+  "/_app/$workspaceSlug/settings/billing": typeof AppWorkspaceSlugSettingsBillingRoute;
+  "/_app/$workspaceSlug/settings/labels": typeof AppWorkspaceSlugSettingsLabelsRoute;
+  "/_app/$workspaceSlug/settings/members": typeof AppWorkspaceSlugSettingsMembersRoute;
+  "/_app/$workspaceSlug/settings/webhooks": typeof AppWorkspaceSlugSettingsWebhooksRoute;
+  "/_app/$workspaceSlug/projects/": typeof AppWorkspaceSlugProjectsIndexRoute;
+  "/_app/$workspaceSlug/settings/": typeof AppWorkspaceSlugSettingsIndexRoute;
+  "/_app/$workspaceSlug/projects/$projectId/list": typeof AppWorkspaceSlugProjectsProjectIdListRoute;
+  "/_app/$workspaceSlug/projects/$projectId/settings": typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute;
+  "/_app/$workspaceSlug/projects/$projectId/": typeof AppWorkspaceSlugProjectsProjectIdIndexRoute;
+  "/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId": typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute;
+  "/_app/$workspaceSlug/projects/$projectId/issues/$issueId": typeof AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute;
+  "/_app/$workspaceSlug/projects/$projectId/modules/$moduleId": typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/$workspaceSlug'
-    | '/onboarding'
-    | '/accept-invite'
-    | '/forgot-password'
-    | '/login'
-    | '/register'
-    | '/reset-password'
-    | '/$workspaceSlug/my-issues'
-    | '/$workspaceSlug/notifications'
-    | '/$workspaceSlug/projects'
-    | '/$workspaceSlug/settings'
-    | '/$workspaceSlug/'
-    | '/$workspaceSlug/projects/$projectId'
-    | '/$workspaceSlug/settings/billing'
-    | '/$workspaceSlug/settings/labels'
-    | '/$workspaceSlug/settings/members'
-    | '/$workspaceSlug/settings/webhooks'
-    | '/$workspaceSlug/projects/'
-    | '/$workspaceSlug/settings/'
-    | '/$workspaceSlug/projects/$projectId/list'
-    | '/$workspaceSlug/projects/$projectId/settings'
-    | '/$workspaceSlug/projects/$projectId/'
-    | '/$workspaceSlug/projects/$projectId/cycles/$cycleId'
-    | '/$workspaceSlug/projects/$projectId/modules/$moduleId'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/$workspaceSlug"
+    | "/onboarding"
+    | "/accept-invite"
+    | "/forgot-password"
+    | "/login"
+    | "/register"
+    | "/reset-password"
+    | "/$workspaceSlug/my-issues"
+    | "/$workspaceSlug/notifications"
+    | "/$workspaceSlug/projects"
+    | "/$workspaceSlug/settings"
+    | "/$workspaceSlug/"
+    | "/$workspaceSlug/projects/$projectId"
+    | "/$workspaceSlug/settings/billing"
+    | "/$workspaceSlug/settings/labels"
+    | "/$workspaceSlug/settings/members"
+    | "/$workspaceSlug/settings/webhooks"
+    | "/$workspaceSlug/projects/"
+    | "/$workspaceSlug/settings/"
+    | "/$workspaceSlug/projects/$projectId/list"
+    | "/$workspaceSlug/projects/$projectId/settings"
+    | "/$workspaceSlug/projects/$projectId/"
+    | "/$workspaceSlug/projects/$projectId/cycles/$cycleId"
+    | "/$workspaceSlug/projects/$projectId/issues/$issueId"
+    | "/$workspaceSlug/projects/$projectId/modules/$moduleId";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/onboarding'
-    | '/accept-invite'
-    | '/forgot-password'
-    | '/login'
-    | '/register'
-    | '/reset-password'
-    | '/$workspaceSlug/my-issues'
-    | '/$workspaceSlug/notifications'
-    | '/$workspaceSlug'
-    | '/$workspaceSlug/settings/billing'
-    | '/$workspaceSlug/settings/labels'
-    | '/$workspaceSlug/settings/members'
-    | '/$workspaceSlug/settings/webhooks'
-    | '/$workspaceSlug/projects'
-    | '/$workspaceSlug/settings'
-    | '/$workspaceSlug/projects/$projectId/list'
-    | '/$workspaceSlug/projects/$projectId/settings'
-    | '/$workspaceSlug/projects/$projectId'
-    | '/$workspaceSlug/projects/$projectId/cycles/$cycleId'
-    | '/$workspaceSlug/projects/$projectId/modules/$moduleId'
+    | "/"
+    | "/onboarding"
+    | "/accept-invite"
+    | "/forgot-password"
+    | "/login"
+    | "/register"
+    | "/reset-password"
+    | "/$workspaceSlug/my-issues"
+    | "/$workspaceSlug/notifications"
+    | "/$workspaceSlug"
+    | "/$workspaceSlug/settings/billing"
+    | "/$workspaceSlug/settings/labels"
+    | "/$workspaceSlug/settings/members"
+    | "/$workspaceSlug/settings/webhooks"
+    | "/$workspaceSlug/projects"
+    | "/$workspaceSlug/settings"
+    | "/$workspaceSlug/projects/$projectId/list"
+    | "/$workspaceSlug/projects/$projectId/settings"
+    | "/$workspaceSlug/projects/$projectId"
+    | "/$workspaceSlug/projects/$projectId/cycles/$cycleId"
+    | "/$workspaceSlug/projects/$projectId/issues/$issueId"
+    | "/$workspaceSlug/projects/$projectId/modules/$moduleId";
   id:
-    | '__root__'
-    | '/_app'
-    | '/_auth'
-    | '/_app/$workspaceSlug'
-    | '/_app/onboarding'
-    | '/_auth/accept-invite'
-    | '/_auth/forgot-password'
-    | '/_auth/login'
-    | '/_auth/register'
-    | '/_auth/reset-password'
-    | '/_app/'
-    | '/_app/$workspaceSlug/my-issues'
-    | '/_app/$workspaceSlug/notifications'
-    | '/_app/$workspaceSlug/projects'
-    | '/_app/$workspaceSlug/settings'
-    | '/_app/$workspaceSlug/'
-    | '/_app/$workspaceSlug/projects/$projectId'
-    | '/_app/$workspaceSlug/settings/billing'
-    | '/_app/$workspaceSlug/settings/labels'
-    | '/_app/$workspaceSlug/settings/members'
-    | '/_app/$workspaceSlug/settings/webhooks'
-    | '/_app/$workspaceSlug/projects/'
-    | '/_app/$workspaceSlug/settings/'
-    | '/_app/$workspaceSlug/projects/$projectId/list'
-    | '/_app/$workspaceSlug/projects/$projectId/settings'
-    | '/_app/$workspaceSlug/projects/$projectId/'
-    | '/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId'
-    | '/_app/$workspaceSlug/projects/$projectId/modules/$moduleId'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/_app"
+    | "/_auth"
+    | "/_app/$workspaceSlug"
+    | "/_app/onboarding"
+    | "/_auth/accept-invite"
+    | "/_auth/forgot-password"
+    | "/_auth/login"
+    | "/_auth/register"
+    | "/_auth/reset-password"
+    | "/_app/"
+    | "/_app/$workspaceSlug/my-issues"
+    | "/_app/$workspaceSlug/notifications"
+    | "/_app/$workspaceSlug/projects"
+    | "/_app/$workspaceSlug/settings"
+    | "/_app/$workspaceSlug/"
+    | "/_app/$workspaceSlug/projects/$projectId"
+    | "/_app/$workspaceSlug/settings/billing"
+    | "/_app/$workspaceSlug/settings/labels"
+    | "/_app/$workspaceSlug/settings/members"
+    | "/_app/$workspaceSlug/settings/webhooks"
+    | "/_app/$workspaceSlug/projects/"
+    | "/_app/$workspaceSlug/settings/"
+    | "/_app/$workspaceSlug/projects/$projectId/list"
+    | "/_app/$workspaceSlug/projects/$projectId/settings"
+    | "/_app/$workspaceSlug/projects/$projectId/"
+    | "/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId"
+    | "/_app/$workspaceSlug/projects/$projectId/issues/$issueId"
+    | "/_app/$workspaceSlug/projects/$projectId/modules/$moduleId";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  AppRoute: typeof AppRouteWithChildren
-  AuthRoute: typeof AuthRouteWithChildren
+  AppRoute: typeof AppRouteWithChildren;
+  AuthRoute: typeof AuthRouteWithChildren;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/_auth': {
-      id: '/_auth'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/': {
-      id: '/_app/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_auth/reset-password': {
-      id: '/_auth/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/register': {
-      id: '/_auth/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof AuthRegisterRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/login': {
-      id: '/_auth/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/forgot-password': {
-      id: '/_auth/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/accept-invite': {
-      id: '/_auth/accept-invite'
-      path: '/accept-invite'
-      fullPath: '/accept-invite'
-      preLoaderRoute: typeof AuthAcceptInviteRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_app/onboarding': {
-      id: '/_app/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AppOnboardingRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/$workspaceSlug': {
-      id: '/_app/$workspaceSlug'
-      path: '/$workspaceSlug'
-      fullPath: '/$workspaceSlug'
-      preLoaderRoute: typeof AppWorkspaceSlugRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/$workspaceSlug/': {
-      id: '/_app/$workspaceSlug/'
-      path: '/'
-      fullPath: '/$workspaceSlug/'
-      preLoaderRoute: typeof AppWorkspaceSlugIndexRouteImport
-      parentRoute: typeof AppWorkspaceSlugRoute
-    }
-    '/_app/$workspaceSlug/settings': {
-      id: '/_app/$workspaceSlug/settings'
-      path: '/settings'
-      fullPath: '/$workspaceSlug/settings'
-      preLoaderRoute: typeof AppWorkspaceSlugSettingsRouteImport
-      parentRoute: typeof AppWorkspaceSlugRoute
-    }
-    '/_app/$workspaceSlug/projects': {
-      id: '/_app/$workspaceSlug/projects'
-      path: '/projects'
-      fullPath: '/$workspaceSlug/projects'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsRouteImport
-      parentRoute: typeof AppWorkspaceSlugRoute
-    }
-    '/_app/$workspaceSlug/notifications': {
-      id: '/_app/$workspaceSlug/notifications'
-      path: '/notifications'
-      fullPath: '/$workspaceSlug/notifications'
-      preLoaderRoute: typeof AppWorkspaceSlugNotificationsRouteImport
-      parentRoute: typeof AppWorkspaceSlugRoute
-    }
-    '/_app/$workspaceSlug/my-issues': {
-      id: '/_app/$workspaceSlug/my-issues'
-      path: '/my-issues'
-      fullPath: '/$workspaceSlug/my-issues'
-      preLoaderRoute: typeof AppWorkspaceSlugMyIssuesRouteImport
-      parentRoute: typeof AppWorkspaceSlugRoute
-    }
-    '/_app/$workspaceSlug/settings/': {
-      id: '/_app/$workspaceSlug/settings/'
-      path: '/'
-      fullPath: '/$workspaceSlug/settings/'
-      preLoaderRoute: typeof AppWorkspaceSlugSettingsIndexRouteImport
-      parentRoute: typeof AppWorkspaceSlugSettingsRoute
-    }
-    '/_app/$workspaceSlug/projects/': {
-      id: '/_app/$workspaceSlug/projects/'
-      path: '/'
-      fullPath: '/$workspaceSlug/projects/'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsIndexRouteImport
-      parentRoute: typeof AppWorkspaceSlugProjectsRoute
-    }
-    '/_app/$workspaceSlug/settings/webhooks': {
-      id: '/_app/$workspaceSlug/settings/webhooks'
-      path: '/webhooks'
-      fullPath: '/$workspaceSlug/settings/webhooks'
-      preLoaderRoute: typeof AppWorkspaceSlugSettingsWebhooksRouteImport
-      parentRoute: typeof AppWorkspaceSlugSettingsRoute
-    }
-    '/_app/$workspaceSlug/settings/members': {
-      id: '/_app/$workspaceSlug/settings/members'
-      path: '/members'
-      fullPath: '/$workspaceSlug/settings/members'
-      preLoaderRoute: typeof AppWorkspaceSlugSettingsMembersRouteImport
-      parentRoute: typeof AppWorkspaceSlugSettingsRoute
-    }
-    '/_app/$workspaceSlug/settings/labels': {
-      id: '/_app/$workspaceSlug/settings/labels'
-      path: '/labels'
-      fullPath: '/$workspaceSlug/settings/labels'
-      preLoaderRoute: typeof AppWorkspaceSlugSettingsLabelsRouteImport
-      parentRoute: typeof AppWorkspaceSlugSettingsRoute
-    }
-    '/_app/$workspaceSlug/settings/billing': {
-      id: '/_app/$workspaceSlug/settings/billing'
-      path: '/billing'
-      fullPath: '/$workspaceSlug/settings/billing'
-      preLoaderRoute: typeof AppWorkspaceSlugSettingsBillingRouteImport
-      parentRoute: typeof AppWorkspaceSlugSettingsRoute
-    }
-    '/_app/$workspaceSlug/projects/$projectId': {
-      id: '/_app/$workspaceSlug/projects/$projectId'
-      path: '/$projectId'
-      fullPath: '/$workspaceSlug/projects/$projectId'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdRouteImport
-      parentRoute: typeof AppWorkspaceSlugProjectsRoute
-    }
-    '/_app/$workspaceSlug/projects/$projectId/': {
-      id: '/_app/$workspaceSlug/projects/$projectId/'
-      path: '/'
-      fullPath: '/$workspaceSlug/projects/$projectId/'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdIndexRouteImport
-      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute
-    }
-    '/_app/$workspaceSlug/projects/$projectId/settings': {
-      id: '/_app/$workspaceSlug/projects/$projectId/settings'
-      path: '/settings'
-      fullPath: '/$workspaceSlug/projects/$projectId/settings'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdSettingsRouteImport
-      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute
-    }
-    '/_app/$workspaceSlug/projects/$projectId/list': {
-      id: '/_app/$workspaceSlug/projects/$projectId/list'
-      path: '/list'
-      fullPath: '/$workspaceSlug/projects/$projectId/list'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdListRouteImport
-      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute
-    }
-    '/_app/$workspaceSlug/projects/$projectId/modules/$moduleId': {
-      id: '/_app/$workspaceSlug/projects/$projectId/modules/$moduleId'
-      path: '/modules/$moduleId'
-      fullPath: '/$workspaceSlug/projects/$projectId/modules/$moduleId'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRouteImport
-      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute
-    }
-    '/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId': {
-      id: '/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId'
-      path: '/cycles/$cycleId'
-      fullPath: '/$workspaceSlug/projects/$projectId/cycles/$cycleId'
-      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRouteImport
-      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute
-    }
+    "/_auth": {
+      id: "/_auth";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof AuthRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_app": {
+      id: "/_app";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof AppRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_app/": {
+      id: "/_app/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof AppIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_auth/reset-password": {
+      id: "/_auth/reset-password";
+      path: "/reset-password";
+      fullPath: "/reset-password";
+      preLoaderRoute: typeof AuthResetPasswordRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_auth/register": {
+      id: "/_auth/register";
+      path: "/register";
+      fullPath: "/register";
+      preLoaderRoute: typeof AuthRegisterRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_auth/login": {
+      id: "/_auth/login";
+      path: "/login";
+      fullPath: "/login";
+      preLoaderRoute: typeof AuthLoginRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_auth/forgot-password": {
+      id: "/_auth/forgot-password";
+      path: "/forgot-password";
+      fullPath: "/forgot-password";
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_auth/accept-invite": {
+      id: "/_auth/accept-invite";
+      path: "/accept-invite";
+      fullPath: "/accept-invite";
+      preLoaderRoute: typeof AuthAcceptInviteRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    "/_app/onboarding": {
+      id: "/_app/onboarding";
+      path: "/onboarding";
+      fullPath: "/onboarding";
+      preLoaderRoute: typeof AppOnboardingRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/$workspaceSlug": {
+      id: "/_app/$workspaceSlug";
+      path: "/$workspaceSlug";
+      fullPath: "/$workspaceSlug";
+      preLoaderRoute: typeof AppWorkspaceSlugRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/$workspaceSlug/": {
+      id: "/_app/$workspaceSlug/";
+      path: "/";
+      fullPath: "/$workspaceSlug/";
+      preLoaderRoute: typeof AppWorkspaceSlugIndexRouteImport;
+      parentRoute: typeof AppWorkspaceSlugRoute;
+    };
+    "/_app/$workspaceSlug/settings": {
+      id: "/_app/$workspaceSlug/settings";
+      path: "/settings";
+      fullPath: "/$workspaceSlug/settings";
+      preLoaderRoute: typeof AppWorkspaceSlugSettingsRouteImport;
+      parentRoute: typeof AppWorkspaceSlugRoute;
+    };
+    "/_app/$workspaceSlug/projects": {
+      id: "/_app/$workspaceSlug/projects";
+      path: "/projects";
+      fullPath: "/$workspaceSlug/projects";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsRouteImport;
+      parentRoute: typeof AppWorkspaceSlugRoute;
+    };
+    "/_app/$workspaceSlug/notifications": {
+      id: "/_app/$workspaceSlug/notifications";
+      path: "/notifications";
+      fullPath: "/$workspaceSlug/notifications";
+      preLoaderRoute: typeof AppWorkspaceSlugNotificationsRouteImport;
+      parentRoute: typeof AppWorkspaceSlugRoute;
+    };
+    "/_app/$workspaceSlug/my-issues": {
+      id: "/_app/$workspaceSlug/my-issues";
+      path: "/my-issues";
+      fullPath: "/$workspaceSlug/my-issues";
+      preLoaderRoute: typeof AppWorkspaceSlugMyIssuesRouteImport;
+      parentRoute: typeof AppWorkspaceSlugRoute;
+    };
+    "/_app/$workspaceSlug/settings/": {
+      id: "/_app/$workspaceSlug/settings/";
+      path: "/";
+      fullPath: "/$workspaceSlug/settings/";
+      preLoaderRoute: typeof AppWorkspaceSlugSettingsIndexRouteImport;
+      parentRoute: typeof AppWorkspaceSlugSettingsRoute;
+    };
+    "/_app/$workspaceSlug/projects/": {
+      id: "/_app/$workspaceSlug/projects/";
+      path: "/";
+      fullPath: "/$workspaceSlug/projects/";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsIndexRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsRoute;
+    };
+    "/_app/$workspaceSlug/settings/webhooks": {
+      id: "/_app/$workspaceSlug/settings/webhooks";
+      path: "/webhooks";
+      fullPath: "/$workspaceSlug/settings/webhooks";
+      preLoaderRoute: typeof AppWorkspaceSlugSettingsWebhooksRouteImport;
+      parentRoute: typeof AppWorkspaceSlugSettingsRoute;
+    };
+    "/_app/$workspaceSlug/settings/members": {
+      id: "/_app/$workspaceSlug/settings/members";
+      path: "/members";
+      fullPath: "/$workspaceSlug/settings/members";
+      preLoaderRoute: typeof AppWorkspaceSlugSettingsMembersRouteImport;
+      parentRoute: typeof AppWorkspaceSlugSettingsRoute;
+    };
+    "/_app/$workspaceSlug/settings/labels": {
+      id: "/_app/$workspaceSlug/settings/labels";
+      path: "/labels";
+      fullPath: "/$workspaceSlug/settings/labels";
+      preLoaderRoute: typeof AppWorkspaceSlugSettingsLabelsRouteImport;
+      parentRoute: typeof AppWorkspaceSlugSettingsRoute;
+    };
+    "/_app/$workspaceSlug/settings/billing": {
+      id: "/_app/$workspaceSlug/settings/billing";
+      path: "/billing";
+      fullPath: "/$workspaceSlug/settings/billing";
+      preLoaderRoute: typeof AppWorkspaceSlugSettingsBillingRouteImport;
+      parentRoute: typeof AppWorkspaceSlugSettingsRoute;
+    };
+    "/_app/$workspaceSlug/projects/$projectId": {
+      id: "/_app/$workspaceSlug/projects/$projectId";
+      path: "/$projectId";
+      fullPath: "/$workspaceSlug/projects/$projectId";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsRoute;
+    };
+    "/_app/$workspaceSlug/projects/$projectId/": {
+      id: "/_app/$workspaceSlug/projects/$projectId/";
+      path: "/";
+      fullPath: "/$workspaceSlug/projects/$projectId/";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdIndexRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute;
+    };
+    "/_app/$workspaceSlug/projects/$projectId/settings": {
+      id: "/_app/$workspaceSlug/projects/$projectId/settings";
+      path: "/settings";
+      fullPath: "/$workspaceSlug/projects/$projectId/settings";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdSettingsRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute;
+    };
+    "/_app/$workspaceSlug/projects/$projectId/list": {
+      id: "/_app/$workspaceSlug/projects/$projectId/list";
+      path: "/list";
+      fullPath: "/$workspaceSlug/projects/$projectId/list";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdListRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute;
+    };
+    "/_app/$workspaceSlug/projects/$projectId/modules/$moduleId": {
+      id: "/_app/$workspaceSlug/projects/$projectId/modules/$moduleId";
+      path: "/modules/$moduleId";
+      fullPath: "/$workspaceSlug/projects/$projectId/modules/$moduleId";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute;
+    };
+    "/_app/$workspaceSlug/projects/$projectId/issues/$issueId": {
+      id: "/_app/$workspaceSlug/projects/$projectId/issues/$issueId";
+      path: "/issues/$issueId";
+      fullPath: "/$workspaceSlug/projects/$projectId/issues/$issueId";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute;
+    };
+    "/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId": {
+      id: "/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId";
+      path: "/cycles/$cycleId";
+      fullPath: "/$workspaceSlug/projects/$projectId/cycles/$cycleId";
+      preLoaderRoute: typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRouteImport;
+      parentRoute: typeof AppWorkspaceSlugProjectsProjectIdRoute;
+    };
   }
 }
 
 interface AppWorkspaceSlugProjectsProjectIdRouteChildren {
-  AppWorkspaceSlugProjectsProjectIdListRoute: typeof AppWorkspaceSlugProjectsProjectIdListRoute
-  AppWorkspaceSlugProjectsProjectIdSettingsRoute: typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute
-  AppWorkspaceSlugProjectsProjectIdIndexRoute: typeof AppWorkspaceSlugProjectsProjectIdIndexRoute
-  AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute: typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute
-  AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute: typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute
+  AppWorkspaceSlugProjectsProjectIdListRoute: typeof AppWorkspaceSlugProjectsProjectIdListRoute;
+  AppWorkspaceSlugProjectsProjectIdSettingsRoute: typeof AppWorkspaceSlugProjectsProjectIdSettingsRoute;
+  AppWorkspaceSlugProjectsProjectIdIndexRoute: typeof AppWorkspaceSlugProjectsProjectIdIndexRoute;
+  AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute: typeof AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute;
+  AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute: typeof AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute;
+  AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute: typeof AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute;
 }
 
 const AppWorkspaceSlugProjectsProjectIdRouteChildren: AppWorkspaceSlugProjectsProjectIdRouteChildren =
@@ -566,18 +587,20 @@ const AppWorkspaceSlugProjectsProjectIdRouteChildren: AppWorkspaceSlugProjectsPr
       AppWorkspaceSlugProjectsProjectIdIndexRoute,
     AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute:
       AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute,
+    AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute:
+      AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRoute,
     AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute:
       AppWorkspaceSlugProjectsProjectIdModulesModuleIdRoute,
-  }
+  };
 
 const AppWorkspaceSlugProjectsProjectIdRouteWithChildren =
   AppWorkspaceSlugProjectsProjectIdRoute._addFileChildren(
     AppWorkspaceSlugProjectsProjectIdRouteChildren,
-  )
+  );
 
 interface AppWorkspaceSlugProjectsRouteChildren {
-  AppWorkspaceSlugProjectsProjectIdRoute: typeof AppWorkspaceSlugProjectsProjectIdRouteWithChildren
-  AppWorkspaceSlugProjectsIndexRoute: typeof AppWorkspaceSlugProjectsIndexRoute
+  AppWorkspaceSlugProjectsProjectIdRoute: typeof AppWorkspaceSlugProjectsProjectIdRouteWithChildren;
+  AppWorkspaceSlugProjectsIndexRoute: typeof AppWorkspaceSlugProjectsIndexRoute;
 }
 
 const AppWorkspaceSlugProjectsRouteChildren: AppWorkspaceSlugProjectsRouteChildren =
@@ -585,19 +608,19 @@ const AppWorkspaceSlugProjectsRouteChildren: AppWorkspaceSlugProjectsRouteChildr
     AppWorkspaceSlugProjectsProjectIdRoute:
       AppWorkspaceSlugProjectsProjectIdRouteWithChildren,
     AppWorkspaceSlugProjectsIndexRoute: AppWorkspaceSlugProjectsIndexRoute,
-  }
+  };
 
 const AppWorkspaceSlugProjectsRouteWithChildren =
   AppWorkspaceSlugProjectsRoute._addFileChildren(
     AppWorkspaceSlugProjectsRouteChildren,
-  )
+  );
 
 interface AppWorkspaceSlugSettingsRouteChildren {
-  AppWorkspaceSlugSettingsBillingRoute: typeof AppWorkspaceSlugSettingsBillingRoute
-  AppWorkspaceSlugSettingsLabelsRoute: typeof AppWorkspaceSlugSettingsLabelsRoute
-  AppWorkspaceSlugSettingsMembersRoute: typeof AppWorkspaceSlugSettingsMembersRoute
-  AppWorkspaceSlugSettingsWebhooksRoute: typeof AppWorkspaceSlugSettingsWebhooksRoute
-  AppWorkspaceSlugSettingsIndexRoute: typeof AppWorkspaceSlugSettingsIndexRoute
+  AppWorkspaceSlugSettingsBillingRoute: typeof AppWorkspaceSlugSettingsBillingRoute;
+  AppWorkspaceSlugSettingsLabelsRoute: typeof AppWorkspaceSlugSettingsLabelsRoute;
+  AppWorkspaceSlugSettingsMembersRoute: typeof AppWorkspaceSlugSettingsMembersRoute;
+  AppWorkspaceSlugSettingsWebhooksRoute: typeof AppWorkspaceSlugSettingsWebhooksRoute;
+  AppWorkspaceSlugSettingsIndexRoute: typeof AppWorkspaceSlugSettingsIndexRoute;
 }
 
 const AppWorkspaceSlugSettingsRouteChildren: AppWorkspaceSlugSettingsRouteChildren =
@@ -608,19 +631,19 @@ const AppWorkspaceSlugSettingsRouteChildren: AppWorkspaceSlugSettingsRouteChildr
     AppWorkspaceSlugSettingsWebhooksRoute:
       AppWorkspaceSlugSettingsWebhooksRoute,
     AppWorkspaceSlugSettingsIndexRoute: AppWorkspaceSlugSettingsIndexRoute,
-  }
+  };
 
 const AppWorkspaceSlugSettingsRouteWithChildren =
   AppWorkspaceSlugSettingsRoute._addFileChildren(
     AppWorkspaceSlugSettingsRouteChildren,
-  )
+  );
 
 interface AppWorkspaceSlugRouteChildren {
-  AppWorkspaceSlugMyIssuesRoute: typeof AppWorkspaceSlugMyIssuesRoute
-  AppWorkspaceSlugNotificationsRoute: typeof AppWorkspaceSlugNotificationsRoute
-  AppWorkspaceSlugProjectsRoute: typeof AppWorkspaceSlugProjectsRouteWithChildren
-  AppWorkspaceSlugSettingsRoute: typeof AppWorkspaceSlugSettingsRouteWithChildren
-  AppWorkspaceSlugIndexRoute: typeof AppWorkspaceSlugIndexRoute
+  AppWorkspaceSlugMyIssuesRoute: typeof AppWorkspaceSlugMyIssuesRoute;
+  AppWorkspaceSlugNotificationsRoute: typeof AppWorkspaceSlugNotificationsRoute;
+  AppWorkspaceSlugProjectsRoute: typeof AppWorkspaceSlugProjectsRouteWithChildren;
+  AppWorkspaceSlugSettingsRoute: typeof AppWorkspaceSlugSettingsRouteWithChildren;
+  AppWorkspaceSlugIndexRoute: typeof AppWorkspaceSlugIndexRoute;
 }
 
 const AppWorkspaceSlugRouteChildren: AppWorkspaceSlugRouteChildren = {
@@ -629,31 +652,31 @@ const AppWorkspaceSlugRouteChildren: AppWorkspaceSlugRouteChildren = {
   AppWorkspaceSlugProjectsRoute: AppWorkspaceSlugProjectsRouteWithChildren,
   AppWorkspaceSlugSettingsRoute: AppWorkspaceSlugSettingsRouteWithChildren,
   AppWorkspaceSlugIndexRoute: AppWorkspaceSlugIndexRoute,
-}
+};
 
 const AppWorkspaceSlugRouteWithChildren =
-  AppWorkspaceSlugRoute._addFileChildren(AppWorkspaceSlugRouteChildren)
+  AppWorkspaceSlugRoute._addFileChildren(AppWorkspaceSlugRouteChildren);
 
 interface AppRouteChildren {
-  AppWorkspaceSlugRoute: typeof AppWorkspaceSlugRouteWithChildren
-  AppOnboardingRoute: typeof AppOnboardingRoute
-  AppIndexRoute: typeof AppIndexRoute
+  AppWorkspaceSlugRoute: typeof AppWorkspaceSlugRouteWithChildren;
+  AppOnboardingRoute: typeof AppOnboardingRoute;
+  AppIndexRoute: typeof AppIndexRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppWorkspaceSlugRoute: AppWorkspaceSlugRouteWithChildren,
   AppOnboardingRoute: AppOnboardingRoute,
   AppIndexRoute: AppIndexRoute,
-}
+};
 
-const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
 interface AuthRouteChildren {
-  AuthAcceptInviteRoute: typeof AuthAcceptInviteRoute
-  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
-  AuthLoginRoute: typeof AuthLoginRoute
-  AuthRegisterRoute: typeof AuthRegisterRoute
-  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthAcceptInviteRoute: typeof AuthAcceptInviteRoute;
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute;
+  AuthLoginRoute: typeof AuthLoginRoute;
+  AuthRegisterRoute: typeof AuthRegisterRoute;
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute;
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -662,14 +685,14 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
-}
+};
 
-const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren);
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();

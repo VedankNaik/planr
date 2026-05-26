@@ -283,11 +283,12 @@ export function KanbanBoard({ projectId, workspaceSlug }: KanbanBoardProps) {
             key={state.id}
             state={state}
             issues={issuesByState[state.id] ?? []}
+            workspaceSlug={workspaceSlug}
           />
         ))}
       </div>
 
-      {/* Drag overlay — floating ghost card while dragging */}
+      {/* Drag overlay — floating ghost card while dragging (no link in overlay) */}
       <DragOverlay dropAnimation={null}>
         {activeIssue ? <IssueCard issue={activeIssue} isOverlay /> : null}
       </DragOverlay>

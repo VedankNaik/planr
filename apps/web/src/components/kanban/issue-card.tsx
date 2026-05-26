@@ -1,6 +1,8 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 import type { IssueRow } from "@/lib/db";
 
 // ─── Priority display config ──────────────────────────────────────────────────
@@ -14,11 +16,12 @@ const PRIORITY_DOT: Record<IssueRow["priority"], string> = {
 };
 
 // ─── IssueCard ────────────────────────────────────────────────────────────────
-// Pure presentational card — renders the issue data.
-// Used in both sortable context and drag overlay.
+// Presentational card — renders the issue data.
+// When not in drag overlay mode, the title is a link to the issue detail page.
 
 interface IssueCardProps {
   issue: IssueRow;
+  workspaceSlug?: string;
   /** When true, rendered as a floating overlay during drag — no drag ghost style */
   isOverlay?: boolean;
   /** When true, the original card slot is a semi-transparent ghost */
@@ -27,6 +30,7 @@ interface IssueCardProps {
 
 export function IssueCard({
   issue,
+  workspaceSlug,
   isOverlay = false,
   isGhost = false,
 }: IssueCardProps) {
@@ -56,10 +60,25 @@ export function IssueCard({
         </span>
       </div>
 
-      {/* Title */}
-      <p className="line-clamp-2 text-sm leading-snug text-card-foreground">
-        {issue.title}
-      </p>
+      {/* Title — links to detail when not in overlay */}
+      {workspaceSlug && !isOverlay ? (
+        <Link
+          to={ROUTES.issueDetail}
+          params={{
+            workspaceSlug,
+            projectId: issue.project_id,
+            issueId: issue.id,
+          }}
+          className="line-clamp-2 text-sm leading-snug text-card-foreground hover:text-primary transition-colors"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {issue.title}
+        </Link>
+      ) : (
+        <p className="line-clamp-2 text-sm leading-snug text-card-foreground">
+          {issue.title}
+        </p>
+      )}
 
       {/* Footer row */}
       {hasMeta && (
@@ -93,9 +112,13 @@ export function IssueCard({
 
 interface SortableIssueCardProps {
   issue: IssueRow;
+  workspaceSlug?: string;
 }
 
-export function SortableIssueCard({ issue }: SortableIssueCardProps) {
+export function SortableIssueCard({
+  issue,
+  workspaceSlug,
+}: SortableIssueCardProps) {
   const {
     attributes,
     listeners,
@@ -119,7 +142,11 @@ export function SortableIssueCard({ issue }: SortableIssueCardProps) {
       className="cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 rounded-md"
       aria-roledescription="sortable"
     >
-      <IssueCard issue={issue} isGhost={isDragging} />
+      <IssueCard
+        issue={issue}
+        workspaceSlug={workspaceSlug}
+        isGhost={isDragging}
+      />
     </div>
   );
 }
