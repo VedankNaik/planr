@@ -239,11 +239,9 @@ function DashboardPage() {
 
     // Build map of date → count
     const dateMap = new Map<string, number>();
-    for (
-      let d = new Date(thirtyDaysAgo);
-      d <= now;
-      d.setDate(d.getDate() + 1)
-    ) {
+    for (let i = 0; i <= 29; i++) {
+      const d = new Date(thirtyDaysAgo);
+      d.setDate(d.getDate() + i);
       dateMap.set(d.toISOString().slice(0, 10), 0);
     }
 
@@ -387,9 +385,7 @@ function DashboardPage() {
                       />
                     ))}
                   </Pie>
-                  <Tooltip
-                    formatter={(value: number, name: string) => [value, name]}
-                  />
+                  <Tooltip formatter={(value) => [value ?? 0, ""]} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
@@ -607,40 +603,38 @@ function DashboardPage() {
                 No assigned open issues.
               </p>
             ) : (
-              <ScrollArea className="h-70">
-                <div className="p-4">
-                  <ResponsiveContainer width="100%" height={240}>
-                    <BarChart
-                      data={memberWorkloadData}
-                      layout="vertical"
-                      margin={{ left: 0, right: 16 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                      <XAxis
-                        type="number"
-                        allowDecimals={false}
-                        tick={{ fontSize: 11 }}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="label"
-                        width={72}
-                        tick={{ fontSize: 11 }}
-                      />
-                      <Tooltip
-                        formatter={(value: number) => [value, "Open Issues"]}
-                        labelFormatter={(label) => `User: ${label}`}
-                      />
-                      <Bar
-                        dataKey="count"
-                        name="Open Issues"
-                        fill="#8b5cf6"
-                        radius={[0, 4, 4, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </ScrollArea>
+              <div className="h-70 p-4">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={memberWorkloadData}
+                    layout="vertical"
+                    margin={{ left: 0, right: 16 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                    <XAxis
+                      type="number"
+                      allowDecimals={false}
+                      tick={{ fontSize: 11 }}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="label"
+                      width={72}
+                      tick={{ fontSize: 11 }}
+                    />
+                    <Tooltip
+                      formatter={(value) => [value ?? 0, "Open Issues"]}
+                      labelFormatter={(label) => `User: ${label}`}
+                    />
+                    <Bar
+                      dataKey="count"
+                      name="Open Issues"
+                      fill="#8b5cf6"
+                      radius={[0, 4, 4, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             )}
           </CardContent>
         </Card>
