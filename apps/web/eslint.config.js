@@ -43,4 +43,14 @@ export default defineConfig([
       "react-refresh/only-export-components": "off",
     },
   },
+  {
+    // Column definition files for TanStack Table intentionally export both
+    // inline cell-renderer components and non-component values (column arrays,
+    // config constants, meta types). Vite/react-refresh does not need to handle
+    // HMR for these files the same way as pure component files.
+    files: ["src/components/**/*-columns.{ts,tsx}"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
 ]);

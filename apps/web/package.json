@@ -32,6 +32,8 @@
     "@tanstack/react-query": "^5.100.11",
     "@tanstack/react-router": "^1.169.1",
     "@tanstack/react-store": "^0.11.0",
+    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-virtual": "^3.13.26",
     "@tanstack/store": "^0.11.0",
     "@tanstack/zod-form-adapter": "^0.42.1",
     "@tiptap/extension-code-block-lowlight": "^3.23.6",

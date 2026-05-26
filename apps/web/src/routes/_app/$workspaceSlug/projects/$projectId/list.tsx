@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { IssueList } from "@/components/issue-list/issue-list";
 
 export const Route = createFileRoute(
   "/_app/$workspaceSlug/projects/$projectId/list",
@@ -7,10 +8,11 @@ export const Route = createFileRoute(
 });
 
 function ProjectListPage() {
+  const { projectId, workspaceSlug } = Route.useParams();
+
   return (
-    <main style={{ padding: 24 }}>
-      <h1>List View</h1>
-      {/* TODO Task 32: TanStack Table with virtual rows, inline editing */}
-    </main>
+    <div className="flex h-full flex-col overflow-hidden">
+      <IssueList projectId={projectId} workspaceSlug={workspaceSlug} />
+    </div>
   );
 }
