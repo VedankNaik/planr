@@ -6,3 +6,6 @@ coverage/
 *.local
 .worktrees/
 *.tsbuildinfo
+
+# TipTap reference clones (skill requirement)
+.reference/

@@ -119,3 +119,36 @@
     @apply bg-background text-foreground antialiased;
   }
 }
+
+/* ─── TipTap editor styles ───────────────────────────────────────────────── */
+.tiptap-wrapper .tiptap {
+  @apply outline-none min-h-[4rem] text-sm leading-relaxed;
+}
+
+/* Prose-like content styles */
+.tiptap-wrapper .tiptap p {
+  @apply my-1;
+}
+.tiptap-wrapper .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  @apply text-muted-foreground pointer-events-none float-left h-0;
+}
+.tiptap-wrapper .tiptap h1 { @apply text-2xl font-bold my-3; }
+.tiptap-wrapper .tiptap h2 { @apply text-xl font-semibold my-2; }
+.tiptap-wrapper .tiptap h3 { @apply text-lg font-semibold my-2; }
+.tiptap-wrapper .tiptap ul { @apply list-disc pl-5 my-2 space-y-0.5; }
+.tiptap-wrapper .tiptap ol { @apply list-decimal pl-5 my-2 space-y-0.5; }
+.tiptap-wrapper .tiptap li { @apply my-0; }
+.tiptap-wrapper .tiptap blockquote {
+  @apply border-l-4 border-border pl-4 my-2 text-muted-foreground italic;
+}
+.tiptap-wrapper .tiptap code {
+  @apply bg-muted/80 rounded px-1 py-0.5 font-mono text-[0.875em];
+}
+.tiptap-wrapper .tiptap hr { @apply border-border my-4; }
+.tiptap-wrapper .tiptap a { @apply text-primary underline underline-offset-2; }
+
+/* TipTap selection */
+.tiptap-wrapper .tiptap ::selection {
+  @apply bg-primary/20;
+}

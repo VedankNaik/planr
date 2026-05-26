@@ -10,9 +10,14 @@ import { SortableIssueCard } from "./issue-card";
 interface KanbanColumnProps {
   state: StateRow;
   issues: IssueRow[];
+  workspaceSlug?: string;
 }
 
-export function KanbanColumn({ state, issues }: KanbanColumnProps) {
+export function KanbanColumn({
+  state,
+  issues,
+  workspaceSlug,
+}: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: state.id });
 
   return (
@@ -41,7 +46,7 @@ export function KanbanColumn({ state, issues }: KanbanColumnProps) {
         ref={setNodeRef}
         className={cn(
           "flex flex-1 flex-col gap-2 rounded-md p-2",
-          "min-h-[5rem] transition-colors duration-150",
+          "min-h-20 transition-colors duration-150",
           isOver ? "bg-accent/30" : "bg-muted/20",
         )}
       >
@@ -50,7 +55,11 @@ export function KanbanColumn({ state, issues }: KanbanColumnProps) {
           strategy={verticalListSortingStrategy}
         >
           {issues.map((issue) => (
-            <SortableIssueCard key={issue.id} issue={issue} />
+            <SortableIssueCard
+              key={issue.id}
+              issue={issue}
+              workspaceSlug={workspaceSlug}
+            />
           ))}
         </SortableContext>
 

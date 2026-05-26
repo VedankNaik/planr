@@ -27,6 +27,7 @@ export const ROUTES = {
   project: "/$workspaceSlug/projects/$projectId",
   projectList: "/$workspaceSlug/projects/$projectId/list",
   projectSettings: "/$workspaceSlug/projects/$projectId/settings",
+  issueDetail: "/$workspaceSlug/projects/$projectId/issues/$issueId",
   cycle: "/$workspaceSlug/projects/$projectId/cycles/$cycleId",
   module: "/$workspaceSlug/projects/$projectId/modules/$moduleId",
 
