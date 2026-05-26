@@ -43,6 +43,7 @@ import { IssueSubtasks } from "./issue-subtasks";
 import { IssueComments } from "./issue-comments";
 import { IssueActivity } from "./issue-activity";
 import { IssueAiPanel } from "./issue-ai-panel";
+import { IssueAttachments } from "./issue-attachments";
 import type { MentionItem } from "./mention-list";
 
 // ─── Props ─────────────────────────────────────────────────────────────────────
@@ -562,6 +563,15 @@ export function IssueDetail({
             workspaceSlug={workspaceSlug}
             projectId={projectId}
             defaultStateId={defaultStateId}
+          />
+
+          <Separator />
+
+          {/* Attachments */}
+          <IssueAttachments
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            issueId={issueId}
           />
 
           <Separator />
