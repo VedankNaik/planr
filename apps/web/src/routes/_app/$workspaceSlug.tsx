@@ -17,6 +17,7 @@ import {
   MobileSidebar,
   MobileTopBar,
 } from "@/components/layout/workspace-sidebar";
+import { CommandPalette } from "@/components/command-palette/command-palette";
 import { workspaceActions } from "@/stores/workspace.store";
 import { uiActions } from "@/stores/ui.store";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -63,6 +64,9 @@ function WorkspaceLayout() {
       <main className="flex min-w-0 flex-1 flex-col overflow-auto">
         <Outlet />
       </main>
+
+      {/* Global command palette — Cmd+K */}
+      <CommandPalette />
     </div>
   );
 }
