@@ -75,6 +75,7 @@ interface NavItemProps {
   label: string;
   collapsed: boolean;
   badge?: number;
+  shortcut?: string;
   onClick?: () => void;
 }
 
@@ -85,6 +86,7 @@ function SidebarNavItem({
   label,
   collapsed,
   badge,
+  shortcut,
   onClick,
 }: NavItemProps) {
   const linkClass = cn(
@@ -114,6 +116,14 @@ function SidebarNavItem({
         </TooltipTrigger>
         <TooltipContent side="right" sideOffset={8}>
           <span>{label}</span>
+          {shortcut && (
+            <kbd
+              data-slot="kbd"
+              className="ml-1.5 inline-flex h-4 items-center gap-0.5 rounded border border-background/20 bg-background/10 px-1 font-mono text-[10px] text-background/70"
+            >
+              {shortcut}
+            </kbd>
+          )}
           {badge != null && badge > 0 && (
             <span className="ml-1.5 rounded-full bg-primary px-1 py-0.5 text-[10px] text-primary-foreground">
               {badge}
@@ -128,8 +138,18 @@ function SidebarNavItem({
     <Link to={to} params={params} className={linkClass} onClick={onClick}>
       <Icon className={iconClass} />
       <span className="flex-1 truncate leading-none">{label}</span>
+      {shortcut && (
+        <kbd className="ml-auto font-mono text-[10px] text-sidebar-foreground/30">
+          {shortcut}
+        </kbd>
+      )}
       {badge != null && badge > 0 && (
-        <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">
+        <span
+          className={cn(
+            "flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground",
+            shortcut ? "ml-1" : "ml-auto",
+          )}
+        >
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -283,6 +303,7 @@ function SidebarBody({
           icon={LayoutDashboard}
           label="Dashboard"
           collapsed={collapsed}
+          shortcut="G D"
           onClick={onNavigate}
         />
         <SidebarNavItem
@@ -291,6 +312,7 @@ function SidebarBody({
           icon={CheckSquare2}
           label="My Issues"
           collapsed={collapsed}
+          shortcut="G I"
           onClick={onNavigate}
         />
         <SidebarNavItem
@@ -306,9 +328,29 @@ function SidebarBody({
         <div className="mt-3">
           {!collapsed ? (
             <div className="mb-0.5 flex items-center justify-between px-2 py-0.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/40">
-                Projects
-              </span>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Link
+                      to={ROUTES.projects}
+                      params={{ workspaceSlug }}
+                      className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/40 transition-colors hover:text-sidebar-foreground/60"
+                      onClick={onNavigate}
+                    />
+                  }
+                >
+                  <span>Projects</span>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <span>Projects</span>
+                  <kbd
+                    data-slot="kbd"
+                    className="ml-1.5 inline-flex h-4 items-center gap-0.5 rounded border border-background/20 bg-background/10 px-1 font-mono text-[10px] text-background/70"
+                  >
+                    G P
+                  </kbd>
+                </TooltipContent>
+              </Tooltip>
               <Tooltip>
                 <TooltipTrigger
                   render={

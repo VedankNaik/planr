@@ -18,9 +18,12 @@ import {
   MobileTopBar,
 } from "@/components/layout/workspace-sidebar";
 import { CommandPalette } from "@/components/command-palette/command-palette";
+import { KeyboardShortcutsModal } from "@/components/keyboard-shortcuts-modal";
+import { CreateIssueModal } from "@/components/create-issue-modal";
 import { workspaceActions } from "@/stores/workspace.store";
 import { uiActions } from "@/stores/ui.store";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 
 export const Route = createFileRoute("/_app/$workspaceSlug")({
   component: WorkspaceLayout,
@@ -34,6 +37,9 @@ function WorkspaceLayout() {
   useEffect(() => {
     workspaceActions.setLastWorkspaceSlug(workspaceSlug);
   }, [workspaceSlug]);
+
+  // Global keyboard shortcuts
+  useKeyboardShortcuts({ workspaceSlug });
 
   // Auto-collapse sidebar on tablet; expand on desktop
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -67,6 +73,12 @@ function WorkspaceLayout() {
 
       {/* Global command palette — Cmd+K */}
       <CommandPalette />
+
+      {/* Keyboard shortcuts help modal — ? */}
+      <KeyboardShortcutsModal />
+
+      {/* Create issue modal — C (project context only) */}
+      <CreateIssueModal />
     </div>
   );
 }

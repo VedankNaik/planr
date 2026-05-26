@@ -68,10 +68,29 @@ function EditableTitle({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
 
+  // Keep a ref to the latest `value` so the event listener below never closes
+  // over a stale value while still registering only once.
+  const valueRef = useRef(value);
+  useEffect(() => {
+    valueRef.current = value;
+  });
+
   const startEditing = () => {
     setDraft(value); // snapshot current value when user clicks to edit
     setEditing(true);
   };
+
+  // Listen for the global `E` shortcut dispatched by useKeyboardShortcuts.
+  // Uses valueRef so it always reads the latest value without re-registering.
+  useEffect(() => {
+    function handleEditTitle() {
+      setDraft(valueRef.current);
+      setEditing(true);
+    }
+    window.addEventListener("planr:edit-title", handleEditTitle);
+    return () =>
+      window.removeEventListener("planr:edit-title", handleEditTitle);
+  }, []);
 
   const commit = () => {
     const trimmed = draft.trim();
@@ -449,6 +468,20 @@ export function IssueDetail({
     },
     [createIssue, workspaceSlug, projectId, issueId, defaultStateId],
   );
+
+  // ── Keyboard shortcut: priority (1/2/3/4) ────────────────────────────────────
+  useEffect(() => {
+    function handleSetPriority(e: Event) {
+      const priority = (e as CustomEvent<string>)
+        .detail as IssueRow["priority"];
+      if (priority) {
+        handleMetadataUpdate({ priority });
+      }
+    }
+    window.addEventListener("planr:set-priority", handleSetPriority);
+    return () =>
+      window.removeEventListener("planr:set-priority", handleSetPriority);
+  }, [handleMetadataUpdate]);
 
   // ── Loading state ────────────────────────────────────────────────────────────
   if (!issue) {

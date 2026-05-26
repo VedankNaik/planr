@@ -27,6 +27,7 @@ import {
   ArrowUpIcon,
   ArrowDownIcon,
   ChevronsUpDownIcon,
+  Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -41,7 +42,14 @@ import {
   type StateRow,
 } from "@/lib/db";
 import { api } from "@/lib/api-client";
+import { uiActions } from "@/stores/ui.store";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { selectionActions, useSelectionStore } from "@/stores/selection.store";
 import { cn } from "@/lib/utils";
 
@@ -377,13 +385,39 @@ export function IssueList({ projectId, workspaceSlug }: IssueListProps) {
             {opt.label}
           </button>
         ))}
-        <div className="ml-auto text-xs text-muted-foreground">
-          {projectIssues.length} issue{projectIssues.length !== 1 ? "s" : ""}
-          {selectedIds.size > 0 && (
-            <span className="ml-2 text-primary font-medium">
-              · {selectedIds.size} selected
-            </span>
-          )}
+        <div className="ml-auto flex items-center gap-3">
+          <span className="text-xs text-muted-foreground">
+            {projectIssues.length} issue{projectIssues.length !== 1 ? "s" : ""}
+            {selectedIds.size > 0 && (
+              <span className="ml-2 text-primary font-medium">
+                · {selectedIds.size} selected
+              </span>
+            )}
+          </span>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="sm"
+                  variant="default"
+                  onClick={() => uiActions.openModal("create-issue")}
+                  aria-label="Create issue"
+                />
+              }
+            >
+              <Plus className="size-4" />
+              <span>Create Issue</span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={4}>
+              <span>Create Issue</span>
+              <kbd
+                data-slot="kbd"
+                className="ml-1.5 inline-flex h-4 items-center rounded border border-background/20 bg-background/10 px-1 font-mono text-[10px] text-background/70"
+              >
+                C
+              </kbd>
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
