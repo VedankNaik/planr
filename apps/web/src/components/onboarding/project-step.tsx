@@ -3,6 +3,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { toast } from "sonner";
 import { type Workspace, CreateProjectSchema } from "@planr/schemas";
 import { api } from "@/lib/api-client";
+import { toIdentifier } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -13,13 +14,6 @@ import {
   FieldDescription,
   FieldError,
 } from "@/components/ui/field";
-
-function toIdentifier(name: string): string {
-  const words = name.split(/[^a-zA-Z0-9]+/).filter(Boolean);
-  if (!words.length) return "";
-  const initials = words.map((w) => w[0].toUpperCase()).join("");
-  return (initials.length >= 2 ? initials : words[0].toUpperCase()).slice(0, 5);
-}
 
 const schema = CreateProjectSchema.pick({ name: true, identifier: true });
 

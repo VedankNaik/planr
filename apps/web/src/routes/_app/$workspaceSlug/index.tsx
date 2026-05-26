@@ -8,7 +8,7 @@
 //   - Recent activity feed (last 10 activities)
 //   - Member workload (issues per assignee)
 
-import { use, useMemo } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "@tanstack/react-db";
 import {
@@ -36,6 +36,8 @@ import {
 
 import { useSession } from "@/lib/auth-client";
 import { DatabaseContext } from "@/lib/database-context";
+import { formatDate, formatRelativeTime } from "@/lib/format";
+import { PRIORITY_CONFIG } from "@/components/issue-list/issue-list-columns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -46,49 +48,52 @@ export const Route = createFileRoute("/_app/$workspaceSlug/")({
   component: DashboardPage,
 });
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Theme-aware chart colors ─────────────────────────────────────────────────
 
-function formatRelativeTime(dateStr: string): string {
-  const now = Date.now();
-  const then = new Date(dateStr).getTime();
-  const diffMs = now - then;
-  const diffMins = Math.floor(diffMs / 60_000);
-  if (diffMins < 1) return "just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  const diffDays = Math.floor(diffHours / 24);
-  return `${diffDays}d ago`;
+interface ChartColors {
+  completed: string;
+  inProgress: string;
+  unstarted: string;
+  urgent: string;
+  high: string;
+  medium: string;
+  low: string;
+  none: string;
+  primary: string;
+  secondary: string;
 }
 
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+function readChartColors(): ChartColors {
+  const style = getComputedStyle(document.documentElement);
+  const get = (v: string) => style.getPropertyValue(v).trim();
+  return {
+    completed: get("--chart-completed"),
+    inProgress: get("--chart-in-progress"),
+    unstarted: get("--chart-unstarted"),
+    urgent: get("--chart-urgent"),
+    high: get("--chart-high"),
+    medium: get("--chart-medium"),
+    low: get("--chart-low"),
+    none: get("--chart-none"),
+    primary: get("--chart-primary"),
+    secondary: get("--chart-secondary"),
+  };
 }
 
-const PRIORITY_LABELS: Record<IssueRow["priority"], string> = {
-  urgent: "Urgent",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-  none: "No Priority",
-};
+function useChartColors(): ChartColors {
+  const [colors, setColors] = useState<ChartColors>(readChartColors);
 
-const PRIORITY_COLORS: Record<IssueRow["priority"], string> = {
-  urgent: "#ef4444",
-  high: "#f97316",
-  medium: "#eab308",
-  low: "#22c55e",
-  none: "#94a3b8",
-};
+  useEffect(() => {
+    const observer = new MutationObserver(() => setColors(readChartColors()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
-const STATUS_COLORS = {
-  Completed: "#22c55e",
-  "In Progress": "#3b82f6",
-  Unstarted: "#94a3b8",
-};
+  return colors;
+}
 
 // ─── Skeleton loaders ─────────────────────────────────────────────────────────
 
@@ -143,6 +148,7 @@ function DashboardPage() {
   const { workspaceSlug } = Route.useParams();
   const dbCtx = use(DatabaseContext);
   const { data: session } = useSession();
+  const chartColors = useChartColors();
   const currentUserId = session?.user?.id;
 
   // ── Live data ────────────────────────────────────────────────────────────────
@@ -222,14 +228,21 @@ function DashboardPage() {
     for (const issue of issues) {
       counts[issue.priority]++;
     }
+    const priorityColorMap: Record<IssueRow["priority"], string> = {
+      urgent: chartColors.urgent,
+      high: chartColors.high,
+      medium: chartColors.medium,
+      low: chartColors.low,
+      none: chartColors.none,
+    };
     return (Object.entries(counts) as [IssueRow["priority"], number][])
       .filter(([, count]) => count > 0)
       .map(([priority, count]) => ({
-        name: PRIORITY_LABELS[priority],
+        name: PRIORITY_CONFIG[priority].label,
         value: count,
-        fill: PRIORITY_COLORS[priority],
+        fill: priorityColorMap[priority],
       }));
-  }, [issues]);
+  }, [issues, chartColors]);
 
   // ── Issues created over last 30 days ─────────────────────────────────────
   const createdOverTimeData = useMemo(() => {
@@ -374,16 +387,21 @@ function DashboardPage() {
                     paddingAngle={2}
                     dataKey="value"
                   >
-                    {statusDonutData.map((entry) => (
-                      <Cell
-                        key={entry.name}
-                        fill={
-                          STATUS_COLORS[
-                            entry.name as keyof typeof STATUS_COLORS
-                          ] ?? "#94a3b8"
-                        }
-                      />
-                    ))}
+                    {statusDonutData.map((entry) => {
+                      const statusColorMap: Record<string, string> = {
+                        Completed: chartColors.completed,
+                        "In Progress": chartColors.inProgress,
+                        Unstarted: chartColors.unstarted,
+                      };
+                      return (
+                        <Cell
+                          key={entry.name}
+                          fill={
+                            statusColorMap[entry.name] ?? chartColors.unstarted
+                          }
+                        />
+                      );
+                    })}
                   </Pie>
                   <Tooltip formatter={(value) => [value ?? 0, ""]} />
                   <Legend />
@@ -474,7 +492,7 @@ function DashboardPage() {
                 <Bar
                   dataKey="count"
                   name="Issues created"
-                  fill="#3b82f6"
+                  fill={chartColors.primary}
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
@@ -519,9 +537,12 @@ function DashboardPage() {
                         <Badge
                           variant="outline"
                           className="text-xs"
-                          style={{ color: PRIORITY_COLORS[issue.priority] }}
+                          style={{
+                            color:
+                              chartColors[issue.priority as keyof ChartColors],
+                          }}
                         >
-                          {PRIORITY_LABELS[issue.priority]}
+                          {PRIORITY_CONFIG[issue.priority].label}
                         </Badge>
                         {issue.due_date && (
                           <span className="text-xs text-muted-foreground">
@@ -629,7 +650,7 @@ function DashboardPage() {
                     <Bar
                       dataKey="count"
                       name="Open Issues"
-                      fill="#8b5cf6"
+                      fill={chartColors.secondary}
                       radius={[0, 4, 4, 0]}
                     />
                   </BarChart>

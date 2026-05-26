@@ -5,6 +5,7 @@ import { BuildingIcon } from "lucide-react";
 import { toast } from "sonner";
 import { type Workspace, CreateWorkspaceSchema } from "@planr/schemas";
 import { api } from "@/lib/api-client";
+import { toSlug } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -22,14 +23,6 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group";
-
-function toSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
-}
 
 const schema = CreateWorkspaceSchema.pick({ name: true, slug: true });
 

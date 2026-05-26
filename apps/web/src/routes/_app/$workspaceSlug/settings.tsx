@@ -11,32 +11,46 @@ function SettingsLayout() {
   const { workspaceSlug } = Route.useParams();
 
   return (
-    <div style={{ display: "flex", height: "100%" }}>
-      <nav
-        style={{ width: 200, padding: 16, borderRight: "1px solid #e5e7eb" }}
-      >
-        <p style={{ fontWeight: 600, marginBottom: 8 }}>Settings</p>
-        <Link to={ROUTES.settings} params={{ workspaceSlug }}>
+    <div className="flex h-full">
+      <nav className="w-48 shrink-0 border-r border-border p-4 flex flex-col gap-1">
+        <p className="font-semibold text-sm mb-2">Settings</p>
+        <Link
+          to={ROUTES.settings}
+          params={{ workspaceSlug }}
+          className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+        >
           General
         </Link>
-        <br />
-        <Link to={ROUTES.settingsMembers} params={{ workspaceSlug }}>
+        <Link
+          to={ROUTES.settingsMembers}
+          params={{ workspaceSlug }}
+          className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+        >
           Members
         </Link>
-        <br />
-        <Link to={ROUTES.settingsLabels} params={{ workspaceSlug }}>
+        <Link
+          to={ROUTES.settingsLabels}
+          params={{ workspaceSlug }}
+          className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+        >
           Labels
         </Link>
-        <br />
-        <Link to={ROUTES.settingsWebhooks} params={{ workspaceSlug }}>
+        <Link
+          to={ROUTES.settingsWebhooks}
+          params={{ workspaceSlug }}
+          className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+        >
           Webhooks
         </Link>
-        <br />
-        <Link to={ROUTES.settingsBilling} params={{ workspaceSlug }}>
+        <Link
+          to={ROUTES.settingsBilling}
+          params={{ workspaceSlug }}
+          className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+        >
           Billing
         </Link>
       </nav>
-      <div style={{ flex: 1 }}>
+      <div className="flex-1 overflow-auto">
         <Outlet />
       </div>
     </div>

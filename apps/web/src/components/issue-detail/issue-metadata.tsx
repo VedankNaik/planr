@@ -30,20 +30,10 @@ import type {
   CycleRow,
   ProjectModuleRow,
 } from "@/lib/db";
-
-// ─── Priority config ───────────────────────────────────────────────────────────
-
-const PRIORITY_OPTIONS: {
-  value: IssueRow["priority"];
-  label: string;
-  dot: string;
-}[] = [
-  { value: "urgent", label: "Urgent", dot: "bg-red-500" },
-  { value: "high", label: "High", dot: "bg-orange-500" },
-  { value: "medium", label: "Medium", dot: "bg-yellow-400" },
-  { value: "low", label: "Low", dot: "bg-blue-400" },
-  { value: "none", label: "No priority", dot: "bg-muted-foreground/40" },
-];
+import {
+  PRIORITY_CONFIG,
+  PRIORITY_ORDER,
+} from "@/components/issue-list/issue-list-columns";
 
 // ─── Shared trigger class ──────────────────────────────────────────────────────
 
@@ -105,8 +95,7 @@ export function IssueMetadata({
   const currentState = states.find((s) => s.id === issue.state_id);
   const currentAssignee = members.find((m) => m.user_id === issue.assignee_id);
   const currentPriority =
-    PRIORITY_OPTIONS.find((p) => p.value === issue.priority) ??
-    PRIORITY_OPTIONS[4];
+    PRIORITY_CONFIG[issue.priority] ?? PRIORITY_CONFIG.none;
   const assignedLabels = labels.filter((l) => issueLabels.includes(l.id));
   const currentCycle = cycles.find((c) => c.id === cycleId);
   const currentModule = modules.find((m) => m.id === moduleId);
@@ -160,7 +149,7 @@ export function IssueMetadata({
             <span
               className={cn(
                 "size-2.5 rounded-full shrink-0",
-                currentPriority.dot,
+                currentPriority.dotClass,
               )}
             />
             {currentPriority.label}
@@ -170,16 +159,19 @@ export function IssueMetadata({
             <DropdownMenuGroup>
               <DropdownMenuLabel>Priority</DropdownMenuLabel>
             </DropdownMenuGroup>
-            {PRIORITY_OPTIONS.map((opt) => (
+            {PRIORITY_ORDER.map((value) => (
               <DropdownMenuItem
-                key={opt.value}
-                onClick={() => onUpdate({ priority: opt.value })}
+                key={value}
+                onClick={() => onUpdate({ priority: value })}
                 className="gap-2"
               >
                 <span
-                  className={cn("size-2.5 rounded-full shrink-0", opt.dot)}
+                  className={cn(
+                    "size-2.5 rounded-full shrink-0",
+                    PRIORITY_CONFIG[value].dotClass,
+                  )}
                 />
-                {opt.label}
+                {PRIORITY_CONFIG[value].label}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

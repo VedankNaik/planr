@@ -74,10 +74,33 @@
   /* Workspace accent (overridden dynamically per workspace) */
   --workspace-accent: oklch(0.55 0.25 290);
   --workspace-accent-foreground: oklch(0.985 0 0);
+
+  /* Chart semantic colors */
+  --chart-completed:   oklch(0.62 0.18 142);   /* green  — completed issues   */
+  --chart-in-progress: oklch(0.55 0.22 264);   /* blue   — in-progress issues */
+  --chart-unstarted:   oklch(0.62 0 0);        /* neutral — unstarted issues  */
+  --chart-urgent:      oklch(0.55 0.245 27);   /* red    — urgent priority    */
+  --chart-high:        oklch(0.65 0.22 40);    /* orange — high priority      */
+  --chart-medium:      oklch(0.75 0.18 95);    /* yellow — medium priority    */
+  --chart-low:         oklch(0.62 0.18 142);   /* green  — low priority       */
+  --chart-none:        oklch(0.62 0 0);        /* neutral — no priority       */
+  --chart-primary:     oklch(0.55 0.22 264);   /* blue   — primary bar colour */
+  --chart-secondary:   oklch(0.55 0.22 290);   /* purple — secondary bars     */
 }
 
 /* ─── Dark mode token overrides ─────────────────────────────────────────── */
 .dark {
+  /* Chart semantic colors — brighter for dark backgrounds */
+  --chart-completed:   oklch(0.72 0.18 142);
+  --chart-in-progress: oklch(0.65 0.2 264);
+  --chart-unstarted:   oklch(0.50 0 0);
+  --chart-urgent:      oklch(0.65 0.22 27);
+  --chart-high:        oklch(0.72 0.2 40);
+  --chart-medium:      oklch(0.80 0.17 95);
+  --chart-low:         oklch(0.70 0.17 142);
+  --chart-none:        oklch(0.50 0 0);
+  --chart-primary:     oklch(0.65 0.2 264);
+  --chart-secondary:   oklch(0.65 0.2 290);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

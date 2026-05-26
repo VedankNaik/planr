@@ -3,17 +3,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/routes";
+import { PRIORITY_CONFIG } from "@/components/issue-list/issue-list-columns";
 import type { IssueRow } from "@/lib/db";
-
-// ─── Priority display config ──────────────────────────────────────────────────
-
-const PRIORITY_DOT: Record<IssueRow["priority"], string> = {
-  urgent: "bg-red-500",
-  high: "bg-orange-500",
-  medium: "bg-yellow-400",
-  low: "bg-blue-400",
-  none: "bg-muted-foreground/40",
-};
 
 // ─── IssueCard ────────────────────────────────────────────────────────────────
 // Presentational card — renders the issue data.
@@ -51,7 +42,7 @@ export function IssueCard({
         <span
           className={cn(
             "size-2 shrink-0 rounded-full",
-            PRIORITY_DOT[issue.priority],
+            PRIORITY_CONFIG[issue.priority].dotClass,
           )}
           aria-label={`Priority: ${issue.priority}`}
         />
