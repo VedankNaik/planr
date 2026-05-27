@@ -11,7 +11,7 @@ interface SelectionState {
 // ─── Store ────────────────────────────────────────────────────────────────────
 
 export const selectionStore = new Store<SelectionState>({
-  selectedIssueIds: new Set(),
+  selectedIssueIds: new Set<string>(),
 });
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────

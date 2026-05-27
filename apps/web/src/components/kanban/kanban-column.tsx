@@ -1,9 +1,11 @@
+import { useCallback, useRef } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { cn } from "@/lib/utils";
+import { selectionActions } from "@/stores/selection.store";
 import type { StateRow, IssueRow } from "@/lib/db";
 import { SortableIssueCard } from "./issue-card";
 
@@ -19,6 +21,40 @@ export function KanbanColumn({
   workspaceSlug,
 }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: state.id });
+
+  // Track the last selected issue ID for Shift+click range selection.
+  // We use a ref so the handler closure always sees the latest value without
+  // triggering re-renders.
+  const lastSelectedIdRef = useRef<string | null>(null);
+
+  const handleShiftClick = useCallback(
+    (clickedId: string) => {
+      const lastId = lastSelectedIdRef.current;
+      if (!lastId) {
+        // No previous selection anchor — just toggle this issue
+        selectionActions.toggleIssue(clickedId);
+        lastSelectedIdRef.current = clickedId;
+        return;
+      }
+
+      const startIdx = issues.findIndex((i) => i.id === lastId);
+      const endIdx = issues.findIndex((i) => i.id === clickedId);
+      if (startIdx === -1 || endIdx === -1) {
+        selectionActions.toggleIssue(clickedId);
+        lastSelectedIdRef.current = clickedId;
+        return;
+      }
+
+      const [from, to] =
+        startIdx <= endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+
+      const rangeIds = issues.slice(from, to + 1).map((i) => i.id);
+      // Add the whole range to the selection (select all in range)
+      rangeIds.forEach((id) => selectionActions.selectIssue(id));
+      lastSelectedIdRef.current = clickedId;
+    },
+    [issues],
+  );
 
   return (
     <div
@@ -59,6 +95,7 @@ export function KanbanColumn({
               key={issue.id}
               issue={issue}
               workspaceSlug={workspaceSlug}
+              onShiftClick={handleShiftClick}
             />
           ))}
         </SortableContext>
