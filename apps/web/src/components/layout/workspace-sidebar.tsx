@@ -17,6 +17,8 @@
 // Note: shadcn here uses @base-ui/react — use `render` prop, not `asChild`.
 
 import { useMemo } from "react";
+import { useLiveQuery } from "@tanstack/react-db";
+import { useDb } from "@/hooks/use-db";
 import { useRouter, useRouterState, useNavigate } from "@tanstack/react-router";
 import type { AnyRouteMatch } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
@@ -352,6 +354,17 @@ function SidebarBody({
   const projects: Project[] =
     projectsRes?.status === 200 ? projectsRes.body : [];
 
+  // Unread notification count from TanStack DB (reactive, real-time via Electric)
+  const { collections } = useDb();
+  const { data: notificationsRaw } = useLiveQuery(
+    () => collections?.notifications ?? null,
+    [collections?.notifications],
+  );
+  const notificationUnreadCount = useMemo(
+    () => (notificationsRaw ?? []).filter((n) => !n.read_at).length,
+    [notificationsRaw],
+  );
+
   // Detect active project from current route to show saved views beneath it
   const routerState = useRouterState();
   const activeProjectId = useMemo(() => {
@@ -418,6 +431,7 @@ function SidebarBody({
           icon={Bell}
           label="Notifications"
           collapsed={collapsed}
+          badge={notificationUnreadCount}
           onClick={onNavigate}
         />
 
