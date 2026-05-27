@@ -21,10 +21,12 @@ import { useSession } from "@/lib/auth-client";
 import { DatabaseContext } from "@/lib/database-context";
 import {
   createProjectCollections,
+  type IssueLabelRow,
   type IssueRow,
   type StateRow,
 } from "@/lib/db";
 import { api } from "@/lib/api-client";
+import type { FilterSearch } from "@/components/filters/filter-bar";
 import { uiActions } from "@/stores/ui.store";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,6 +44,7 @@ import { KanbanColumn } from "./kanban-column";
 interface KanbanBoardProps {
   projectId: string;
   workspaceSlug: string;
+  filters?: FilterSearch;
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
@@ -63,7 +66,11 @@ function KanbanSkeleton() {
 
 // ─── KanbanBoard ──────────────────────────────────────────────────────────────
 
-export function KanbanBoard({ projectId, workspaceSlug }: KanbanBoardProps) {
+export function KanbanBoard({
+  projectId,
+  workspaceSlug,
+  filters = {},
+}: KanbanBoardProps) {
   // ── Contexts ────────────────────────────────────────────────────────────────
   const dbCtx = use(DatabaseContext);
   const { state: workspaceState } = useWorkspace();
@@ -92,14 +99,49 @@ export function KanbanBoard({ projectId, workspaceSlug }: KanbanBoardProps) {
     [projectCollections?.states],
   );
 
-  // ── Derived data ────────────────────────────────────────────────────────────
-  const projectIssues = useMemo<IssueRow[]>(
-    () =>
-      ((issuesRaw ?? []) as IssueRow[]).filter(
-        (issue) => issue.project_id === projectId,
-      ),
-    [issuesRaw, projectId],
+  // Issue labels: needed for label filter.
+  const { data: issueLabelsRaw } = useLiveQuery(
+    () => dbCtx?.collections?.issueLabels ?? null,
+    [dbCtx?.collections?.issueLabels],
   );
+
+  // ── Derived data ────────────────────────────────────────────────────────────
+  const projectIssues = useMemo<IssueRow[]>(() => {
+    let issues = ((issuesRaw ?? []) as IssueRow[]).filter(
+      (issue) => issue.project_id === projectId,
+    );
+
+    if (filters.stateId) {
+      issues = issues.filter((i) => i.state_id === filters.stateId);
+    }
+    if (filters.priority) {
+      issues = issues.filter((i) => i.priority === filters.priority);
+    }
+    if (filters.assigneeId) {
+      issues = issues.filter((i) => i.assignee_id === filters.assigneeId);
+    }
+    if (filters.labelIds && filters.labelIds.length > 0) {
+      const junctions = (issueLabelsRaw ?? []) as IssueLabelRow[];
+      const issueIdSet = new Set(
+        junctions
+          .filter((il) => filters.labelIds!.includes(il.label_id))
+          .map((il) => il.issue_id),
+      );
+      issues = issues.filter((i) => issueIdSet.has(i.id));
+    }
+    if (filters.dueDateFrom) {
+      issues = issues.filter(
+        (i) => i.due_date != null && i.due_date >= filters.dueDateFrom!,
+      );
+    }
+    if (filters.dueDateTo) {
+      issues = issues.filter(
+        (i) => i.due_date != null && i.due_date <= filters.dueDateTo!,
+      );
+    }
+
+    return issues;
+  }, [issuesRaw, projectId, filters, issueLabelsRaw]);
 
   const sortedStates = useMemo<StateRow[]>(
     () =>
@@ -251,9 +293,9 @@ export function KanbanBoard({ projectId, workspaceSlug }: KanbanBoardProps) {
   );
 
   const handleDragCancel = useCallback(() => {
+    if (activeId) clearOptimistic(activeId);
     setActiveId(null);
-    setOptimisticStateMap({});
-  }, []);
+  }, [activeId, clearOptimistic]);
 
   // ── Render ────────────────────────────────────────────────────────────────────
 

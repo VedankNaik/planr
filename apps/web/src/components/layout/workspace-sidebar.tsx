@@ -16,7 +16,9 @@
 //
 // Note: shadcn here uses @base-ui/react — use `render` prop, not `asChild`.
 
-import { useRouter } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { useRouter, useRouterState, useNavigate } from "@tanstack/react-router";
+import type { AnyRouteMatch } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import {
   LayoutDashboard,
@@ -32,6 +34,7 @@ import {
   Check,
   Loader2,
   Menu,
+  Bookmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -58,7 +61,7 @@ import { workspaceActions } from "@/stores/workspace.store";
 import { authClient, useSession, signOut } from "@/lib/auth-client";
 import { api } from "@/lib/api-client";
 import { ROUTES } from "@/lib/routes";
-import type { Workspace, Project } from "@planr/schemas";
+import type { Workspace, Project, SavedView } from "@planr/schemas";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
@@ -245,6 +248,87 @@ function ProjectItem({
   );
 }
 
+// ─── Saved views section (shown when a project is active) ────────────────────
+
+interface SavedViewsSectionProps {
+  workspaceSlug: string;
+  projectId: string;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}
+
+function SavedViewsSection({
+  workspaceSlug,
+  projectId,
+  collapsed,
+  onNavigate,
+}: SavedViewsSectionProps) {
+  const navigate = useNavigate();
+
+  const { data: viewsRes } = api.savedViews.list.useQuery(
+    ["saved-views", workspaceSlug, projectId],
+    { params: { workspaceSlug, projectId } },
+  );
+  const views: SavedView[] = viewsRes?.status === 200 ? viewsRes.body : [];
+
+  if (views.length === 0) return null;
+
+  if (collapsed) {
+    return (
+      <div className="flex flex-col items-center gap-0.5 mt-0.5">
+        {views.slice(0, 3).map((view) => (
+          <Tooltip key={view.id}>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  className="flex size-7 items-center justify-center rounded-md text-sidebar-foreground/50 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                  onClick={() => {
+                    void navigate({
+                      to: ROUTES.project,
+                      params: { workspaceSlug, projectId },
+                      search: view.filters as Record<string, unknown>,
+                    });
+                    onNavigate?.();
+                  }}
+                />
+              }
+            >
+              <Bookmark className="size-3.5" />
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={8}>
+              {view.name}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="ml-3 mt-0.5 flex flex-col gap-0.5 border-l border-sidebar-border pl-2">
+      {views.map((view) => (
+        <button
+          key={view.id}
+          type="button"
+          className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-left"
+          onClick={() => {
+            void navigate({
+              to: ROUTES.project,
+              params: { workspaceSlug, projectId },
+              search: view.filters as Record<string, unknown>,
+            });
+            onNavigate?.();
+          }}
+        >
+          <Bookmark className="size-3 shrink-0" />
+          <span className="truncate">{view.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // ─── Sidebar body (shared between desktop aside and mobile Sheet) ─────────────
 //
 // `collapsed` is always false inside the Sheet (full nav shown on mobile).
@@ -267,6 +351,19 @@ function SidebarBody({
     });
   const projects: Project[] =
     projectsRes?.status === 200 ? projectsRes.body : [];
+
+  // Detect active project from current route to show saved views beneath it
+  const routerState = useRouterState();
+  const activeProjectId = useMemo(() => {
+    const match = routerState.matches.find(
+      (m: AnyRouteMatch) =>
+        "projectId" in m.params &&
+        typeof (m.params as { projectId?: string }).projectId === "string",
+    );
+    return match
+      ? (match.params as { projectId: string }).projectId
+      : undefined;
+  }, [routerState.matches]);
 
   return (
     <ScrollArea className="flex-1">
@@ -394,13 +491,22 @@ function SidebarBody({
             )
           ) : (
             projects.map((project: Project) => (
-              <ProjectItem
-                key={project.id}
-                workspaceSlug={workspaceSlug}
-                project={project}
-                collapsed={collapsed}
-                onClick={onNavigate}
-              />
+              <div key={project.id}>
+                <ProjectItem
+                  workspaceSlug={workspaceSlug}
+                  project={project}
+                  collapsed={collapsed}
+                  onClick={onNavigate}
+                />
+                {activeProjectId === project.id && (
+                  <SavedViewsSection
+                    workspaceSlug={workspaceSlug}
+                    projectId={project.id}
+                    collapsed={collapsed}
+                    onNavigate={onNavigate}
+                  />
+                )}
+              </div>
             ))
           )}
         </div>

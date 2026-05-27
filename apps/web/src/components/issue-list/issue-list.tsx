@@ -51,6 +51,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { selectionActions, useSelectionStore } from "@/stores/selection.store";
+import type { FilterSearch } from "@/components/filters/filter-bar";
 import { cn } from "@/lib/utils";
 
 import { issueListColumns, PRIORITY_CONFIG } from "./issue-list-columns";
@@ -61,6 +62,7 @@ import type { IssueTableMeta } from "./issue-list-columns";
 interface IssueListProps {
   projectId: string;
   workspaceSlug: string;
+  filters?: FilterSearch;
 }
 
 // ─── Group by options ──────────────────────────────────────────────────────────
@@ -144,7 +146,11 @@ function GroupHeaderRow({ row, states }: GroupHeaderRowProps) {
 
 // ─── IssueList ─────────────────────────────────────────────────────────────────
 
-export function IssueList({ projectId, workspaceSlug }: IssueListProps) {
+export function IssueList({
+  projectId,
+  workspaceSlug,
+  filters = {},
+}: IssueListProps) {
   // ── Contexts ─────────────────────────────────────────────────────────────────
   const dbCtx = use(DatabaseContext);
   const { state: workspaceState } = useWorkspace();
@@ -184,13 +190,42 @@ export function IssueList({ projectId, workspaceSlug }: IssueListProps) {
   );
 
   // ── Derived data ──────────────────────────────────────────────────────────
-  const projectIssues = useMemo<IssueRow[]>(
-    () =>
-      ((issuesRaw ?? []) as IssueRow[]).filter(
-        (issue) => issue.project_id === projectId,
-      ),
-    [issuesRaw, projectId],
-  );
+  const projectIssues = useMemo<IssueRow[]>(() => {
+    let issues = ((issuesRaw ?? []) as IssueRow[]).filter(
+      (issue) => issue.project_id === projectId,
+    );
+
+    if (filters.stateId) {
+      issues = issues.filter((i) => i.state_id === filters.stateId);
+    }
+    if (filters.priority) {
+      issues = issues.filter((i) => i.priority === filters.priority);
+    }
+    if (filters.assigneeId) {
+      issues = issues.filter((i) => i.assignee_id === filters.assigneeId);
+    }
+    if (filters.labelIds && filters.labelIds.length > 0) {
+      const junctions = (issueLabelsRaw ?? []) as IssueLabelRow[];
+      const issueIdSet = new Set(
+        junctions
+          .filter((il) => filters.labelIds!.includes(il.label_id))
+          .map((il) => il.issue_id),
+      );
+      issues = issues.filter((i) => issueIdSet.has(i.id));
+    }
+    if (filters.dueDateFrom) {
+      issues = issues.filter(
+        (i) => i.due_date != null && i.due_date >= filters.dueDateFrom!,
+      );
+    }
+    if (filters.dueDateTo) {
+      issues = issues.filter(
+        (i) => i.due_date != null && i.due_date <= filters.dueDateTo!,
+      );
+    }
+
+    return issues;
+  }, [issuesRaw, projectId, filters, issueLabelsRaw]);
 
   const sortedStates = useMemo<StateRow[]>(
     () =>
