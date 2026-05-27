@@ -7,6 +7,7 @@
 // RouterProvider's `context` prop on every render. Routes that call
 // `context.auth.session` in beforeLoad always see the latest value.
 
+import * as Sentry from "@sentry/react";
 import type { ReactNode } from "react";
 import { Link, RouterProvider } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/router-devtools";
@@ -36,41 +37,57 @@ export default function App() {
   const { data: session } = useSession();
 
   return (
-    <ThemeProvider>
-      <TooltipProvider>
-        <QueryProvider>
-          <WorkspaceProvider>
-            <DatabaseBridge>
-              <AuthProvider
-                authClient={authClient}
-                navigate={(options) => router.navigate(options)}
-                Link={Link}
-                basePaths={{ auth: "" }}
-                viewPaths={{
-                  auth: {
-                    signIn: "login",
-                    signUp: "register",
-                    forgotPassword: "forgot-password",
-                    resetPassword: "reset-password",
-                    signOut: "sign-out",
-                  },
-                }}
-              >
-                <RouterProvider
-                  router={router}
-                  context={{
-                    auth: { session: (session as AuthSession | null) ?? null },
+    <Sentry.ErrorBoundary
+      fallback={
+        <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
+          <p className="text-lg font-medium">Something went wrong.</p>
+          <button
+            className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90"
+            onClick={() => window.location.reload()}
+          >
+            Reload page
+          </button>
+        </div>
+      }
+    >
+      <ThemeProvider>
+        <TooltipProvider>
+          <QueryProvider>
+            <WorkspaceProvider>
+              <DatabaseBridge>
+                <AuthProvider
+                  authClient={authClient}
+                  navigate={(options) => router.navigate(options)}
+                  Link={Link}
+                  basePaths={{ auth: "" }}
+                  viewPaths={{
+                    auth: {
+                      signIn: "login",
+                      signUp: "register",
+                      forgotPassword: "forgot-password",
+                      resetPassword: "reset-password",
+                      signOut: "sign-out",
+                    },
                   }}
-                />
-                {import.meta.env.DEV && (
-                  <TanStackRouterDevtools router={router} />
-                )}
-              </AuthProvider>
-            </DatabaseBridge>
-          </WorkspaceProvider>
-        </QueryProvider>
-        <Toaster />
-      </TooltipProvider>
-    </ThemeProvider>
+                >
+                  <RouterProvider
+                    router={router}
+                    context={{
+                      auth: {
+                        session: (session as AuthSession | null) ?? null,
+                      },
+                    }}
+                  />
+                  {import.meta.env.DEV && (
+                    <TanStackRouterDevtools router={router} />
+                  )}
+                </AuthProvider>
+              </DatabaseBridge>
+            </WorkspaceProvider>
+          </QueryProvider>
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
+    </Sentry.ErrorBoundary>
   );
 }

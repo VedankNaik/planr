@@ -1,9 +1,24 @@
+import * as Sentry from "@sentry/nestjs";
+import { SentryGlobalFilter } from "@sentry/nestjs/setup";
 import { execSync } from "child_process";
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
 import helmet from "helmet";
 import { AppModule } from "./app.module";
 import { AppConfigService } from "./config/app-config.service";
+
+// Sentry must be initialized before NestFactory.create so that all
+// NestJS lifecycle events and exceptions are captured from the start.
+// process.env used directly — ConfigService not yet available before NestFactory.create
+const sentryDsn = process.env.SENTRY_DSN;
+if (sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    environment: process.env.NODE_ENV ?? "development",
+    tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
+    release: process.env.GIT_SHA ?? process.env.npm_package_version,
+  });
+}
 
 function killPort(port: number): void {
   if (process.platform !== "win32") return;
@@ -27,6 +42,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
   app.useLogger(app.get(Logger));
+
+  // Capture all unhandled exceptions and report them to Sentry
+  app.useGlobalFilters(new SentryGlobalFilter());
 
   const config = app.get(AppConfigService);
 
