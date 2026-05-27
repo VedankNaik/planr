@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_app/$workspaceSlug/projects/")({
 
 function ProjectsListPage() {
   return (
-    <main style={{ padding: 24 }}>
+    <main className="p-6">
       <h1>Projects</h1>
       {/* TODO Task 29+: projects grid with create button */}
     </main>

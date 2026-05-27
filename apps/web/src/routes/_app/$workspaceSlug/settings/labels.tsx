@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_app/$workspaceSlug/settings/labels")({
 
 function LabelsSettingsPage() {
   return (
-    <main style={{ padding: 24 }}>
+    <main className="p-6">
       <h1>Labels</h1>
       {/* TODO: label CRUD, color picker */}
     </main>

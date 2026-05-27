@@ -9,7 +9,7 @@ export const Route = createFileRoute(
 function ModuleDetailPage() {
   const { moduleId } = Route.useParams();
   return (
-    <main style={{ padding: 24 }}>
+    <main className="p-6">
       <h1>Module — {moduleId}</h1>
       {/* TODO: module issues, progress */}
     </main>

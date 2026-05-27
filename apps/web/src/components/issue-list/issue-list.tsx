@@ -406,19 +406,15 @@ export function IssueList({
           Group by:
         </span>
         {GROUP_BY_OPTIONS.map((opt) => (
-          <button
+          <Button
             key={opt.value}
-            type="button"
+            variant={groupBy === opt.value ? "default" : "ghost"}
+            size="sm"
             onClick={() => handleGroupByChange(opt.value)}
-            className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-              groupBy === opt.value
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
+            className="h-6 px-2.5 text-xs"
           >
             {opt.label}
-          </button>
+          </Button>
         ))}
         <div className="ml-auto flex items-center gap-3">
           <span className="text-xs text-muted-foreground">

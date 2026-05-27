@@ -9,7 +9,7 @@ export const Route = createFileRoute(
 function CycleDetailPage() {
   const { cycleId } = Route.useParams();
   return (
-    <main style={{ padding: 24 }}>
+    <main className="p-6">
       <h1>Cycle — {cycleId}</h1>
       {/* TODO: cycle issues, burndown chart, progress */}
     </main>

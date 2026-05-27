@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_app/$workspaceSlug/settings/billing")({
 
 function BillingSettingsPage() {
   return (
-    <main style={{ padding: 24 }}>
+    <main className="p-6">
       <h1>Billing</h1>
       {/* TODO: plan info, upgrade, payment method */}
     </main>

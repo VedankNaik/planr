@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_app/$workspaceSlug/settings/members")({
 
 function MembersSettingsPage() {
   return (
-    <main style={{ padding: 24 }}>
+    <main className="p-6">
       <h1>Members</h1>
       {/* TODO: member list, invite, role changes, remove */}
     </main>

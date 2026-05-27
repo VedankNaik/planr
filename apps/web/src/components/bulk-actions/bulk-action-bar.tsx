@@ -27,6 +27,7 @@ import {
 } from "@/stores/selection.store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -275,7 +276,7 @@ export function BulkActionBar({
           {count} selected
         </span>
 
-        <div className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+        <Separator orientation="vertical" className="mx-1 h-4" />
 
         {/* ── Change State ─────────────────────────────────────────────── */}
         <DropdownMenu>
@@ -459,7 +460,7 @@ export function BulkActionBar({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <div className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+        <Separator orientation="vertical" className="mx-1 h-4" />
 
         {/* ── Delete ────────────────────────────────────────────────────── */}
         <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
@@ -500,7 +501,7 @@ export function BulkActionBar({
           </DialogContent>
         </Dialog>
 
-        <div className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+        <Separator orientation="vertical" className="mx-1 h-4" />
 
         {/* ── Clear selection ───────────────────────────────────────────── */}
         <Button

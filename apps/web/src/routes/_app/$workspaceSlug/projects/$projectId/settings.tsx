@@ -8,7 +8,7 @@ export const Route = createFileRoute(
 
 function ProjectSettingsPage() {
   return (
-    <main style={{ padding: 24 }}>
+    <main className="p-6">
       <h1>Project Settings</h1>
       {/* TODO: project name, identifier, states, members, danger zone */}
     </main>
