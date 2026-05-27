@@ -274,6 +274,7 @@ export function KanbanBoard({
           onSuccess: () => {
             // Electric will propagate the authoritative update; clear override
             clearOptimistic(activeIssueId);
+            toast.success("Status updated.");
           },
           onError: () => {
             clearOptimistic(activeIssueId);
@@ -368,7 +369,7 @@ export function KanbanBoard({
       </div>
 
       {/* Drag overlay — floating ghost card while dragging (no link in overlay) */}
-      <DragOverlay dropAnimation={null}>
+      <DragOverlay>
         {activeIssue ? <IssueCard issue={activeIssue} isOverlay /> : null}
       </DragOverlay>
     </DndContext>

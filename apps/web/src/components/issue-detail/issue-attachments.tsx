@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api-client";
 import { formatBytes } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { FileAttachment } from "@planr/schemas";
 
@@ -243,9 +244,14 @@ export function IssueAttachments({
       </div>
 
       {isLoading && attachments === null ? (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground py-1">
-          <Loader2 className="size-3 animate-spin" />
-          Loading…
+        <div className="space-y-1.5 py-1">
+          {[1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-2.5 px-2.5 py-2">
+              <Skeleton className="size-4 shrink-0" />
+              <Skeleton className="h-3 flex-1 max-w-[60%]" />
+              <Skeleton className="h-3 w-12 shrink-0" />
+            </div>
+          ))}
         </div>
       ) : attachments && attachments.length > 0 ? (
         <div className="space-y-1.5">

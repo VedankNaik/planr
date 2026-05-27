@@ -122,7 +122,7 @@ function GroupHeaderRow({ row, states }: GroupHeaderRowProps) {
 
   return (
     <div
-      className="flex items-center gap-2 px-2 py-1.5 bg-muted/50 border-b border-border/50 cursor-pointer select-none"
+      className="flex items-center gap-2 px-2 py-1.5 bg-muted/50 border-b border-border/50 cursor-pointer select-none transition-colors hover:bg-muted/70"
       onClick={row.getToggleExpandedHandler()}
       role="button"
       tabIndex={0}
@@ -282,6 +282,7 @@ export function IssueList({
       updateIssue(
         { params: { workspaceSlug, projectId, issueId }, body: { stateId } },
         {
+          onSuccess: () => toast.success("Status updated."),
           onError: () => toast.error("Failed to update issue state."),
         },
       );
@@ -294,6 +295,7 @@ export function IssueList({
       updateIssue(
         { params: { workspaceSlug, projectId, issueId }, body: { priority } },
         {
+          onSuccess: () => toast.success("Priority updated."),
           onError: () => toast.error("Failed to update issue priority."),
         },
       );

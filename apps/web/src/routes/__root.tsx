@@ -14,7 +14,11 @@
 // route wraps all other routes but adds no UI of its own — child routes define
 // their own layouts.
 
-import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  Outlet,
+  useRouterState,
+} from "@tanstack/react-router";
 import type { AuthSession } from "../lib/auth-client";
 import { OfflineBanner } from "../components/offline-banner";
 
@@ -25,11 +29,18 @@ export interface RouterContext {
   };
 }
 
-export const Route = createRootRouteWithContext<RouterContext>()({
-  component: () => (
+function RootComponent() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  return (
     <>
-      <Outlet />
+      <div key={pathname} className="animate-fade-in contents">
+        <Outlet />
+      </div>
       <OfflineBanner />
     </>
-  ),
+  );
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({
+  component: RootComponent,
 });

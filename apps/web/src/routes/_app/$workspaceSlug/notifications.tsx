@@ -28,6 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { toast } from "sonner";
 import { api } from "@/lib/api-client";
 import { useDb } from "@/hooks/use-db";
 import { ROUTES } from "@/lib/routes";
@@ -215,7 +216,10 @@ function NotificationsPage() {
   });
 
   function handleMarkOne(id: string) {
-    markReadMutation.mutate({ body: { notificationIds: [id] } });
+    markReadMutation.mutate(
+      { body: { notificationIds: [id] } },
+      { onSuccess: () => toast.success("Marked as read.") },
+    );
   }
 
   function handleMarkAll() {
