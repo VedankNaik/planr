@@ -16,6 +16,7 @@
 
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import type { AuthSession } from "../lib/auth-client";
+import { OfflineBanner } from "../components/offline-banner";
 
 export interface RouterContext {
   auth: {
@@ -25,5 +26,10 @@ export interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  component: () => <Outlet />,
+  component: () => (
+    <>
+      <Outlet />
+      <OfflineBanner />
+    </>
+  ),
 });
