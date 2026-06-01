@@ -8,32 +8,17 @@
 //   - Recent activity feed (last 10 activities)
 //   - Member workload (issues per assignee)
 
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "@tanstack/react-db";
 import {
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from "recharts";
-import {
   CheckCircle2Icon,
   CircleIcon,
-  ClockIcon,
   UsersIcon,
   ActivityIcon,
   UserCircleIcon,
   BarChartIcon,
 } from "lucide-react";
-
 import { useSession } from "@/lib/auth-client";
 import { DatabaseContext } from "@/lib/database-context";
 import { formatDate, formatRelativeTime } from "@/lib/format";
@@ -43,6 +28,12 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IssueRow, ActivityRow, WorkspaceMemberRow } from "@/lib/db";
+
+const DashboardChartsSection = lazy(() =>
+  import("@/components/dashboard/dashboard-charts").then((m) => ({
+    default: m.DashboardChartsSection,
+  })),
+);
 
 export const Route = createFileRoute("/_app/$workspaceSlug/")({
   component: DashboardPage,
@@ -358,151 +349,33 @@ function DashboardPage() {
         )}
       </div>
 
-      {/* Charts row */}
+      {/* Charts — lazy loaded so stat cards render first */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <ChartSkeleton height={280} />
+          <ChartSkeleton height={280} />
+        </div>
+      ) : (
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <ChartSkeleton height={280} />
+              <ChartSkeleton height={280} />
+            </div>
+          }
+        >
+          <DashboardChartsSection
+            statusDonutData={statusDonutData}
+            priorityData={priorityData}
+            createdOverTimeData={createdOverTimeData}
+            memberWorkloadData={memberWorkloadData}
+            chartColors={chartColors}
+          />
+        </Suspense>
+      )}
+
+      {/* Bottom row: My Issues + Activity feed */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Status donut */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base font-semibold">
-              <CircleIcon className="h-4 w-4 text-muted-foreground" />
-              Issues by Status
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <ChartSkeleton height={280} />
-            ) : statusDonutData.length === 0 ? (
-              <div className="flex h-70 items-center justify-center text-sm text-muted-foreground">
-                No issues yet
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <PieChart>
-                  <Pie
-                    data={statusDonutData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={70}
-                    outerRadius={110}
-                    paddingAngle={2}
-                    dataKey="value"
-                  >
-                    {statusDonutData.map((entry) => {
-                      const statusColorMap: Record<string, string> = {
-                        Completed: chartColors.completed,
-                        "In Progress": chartColors.inProgress,
-                        Unstarted: chartColors.unstarted,
-                      };
-                      return (
-                        <Cell
-                          key={entry.name}
-                          fill={
-                            statusColorMap[entry.name] ?? chartColors.unstarted
-                          }
-                        />
-                      );
-                    })}
-                  </Pie>
-                  <Tooltip formatter={(value) => [value ?? 0, ""]} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Issues by priority */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base font-semibold">
-              <BarChartIcon className="h-4 w-4 text-muted-foreground" />
-              Issues by Priority
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <ChartSkeleton height={280} />
-            ) : priorityData.length === 0 ? (
-              <div className="flex h-70 items-center justify-center text-sm text-muted-foreground">
-                No issues yet
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart
-                  data={priorityData}
-                  layout="vertical"
-                  margin={{ left: 16 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                  <XAxis
-                    type="number"
-                    allowDecimals={false}
-                    tick={{ fontSize: 12 }}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={80}
-                    tick={{ fontSize: 12 }}
-                  />
-                  <Tooltip />
-                  <Bar dataKey="value" name="Issues" radius={[0, 4, 4, 0]}>
-                    {priorityData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.fill} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Issues created over time */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-base font-semibold">
-            <ClockIcon className="h-4 w-4 text-muted-foreground" />
-            Issues Created (Last 30 Days)
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <ChartSkeleton height={220} />
-          ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={createdOverTimeData} margin={{ left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 11 }}
-                  interval={4}
-                  tickLine={false}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fontSize: 11 }}
-                  width={32}
-                />
-                <Tooltip
-                  labelFormatter={(_, payload) =>
-                    payload?.[0]?.payload?.date ?? ""
-                  }
-                />
-                <Bar
-                  dataKey="count"
-                  name="Issues created"
-                  fill={chartColors.primary}
-                  radius={[4, 4, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Bottom row: My Issues + Activity feed + Member workload */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* My issues */}
         <Card className="lg:col-span-1">
           <CardHeader className="pb-2">
@@ -600,62 +473,6 @@ function DashboardPage() {
                   ))}
                 </ul>
               </ScrollArea>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Member workload */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base font-semibold">
-              <UsersIcon className="h-4 w-4 text-muted-foreground" />
-              Member Workload
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            {isLoading ? (
-              <div className="flex flex-col gap-2 p-4">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-10 w-full rounded-md" />
-                ))}
-              </div>
-            ) : memberWorkloadData.length === 0 ? (
-              <p className="p-4 text-sm text-muted-foreground">
-                No assigned open issues.
-              </p>
-            ) : (
-              <div className="h-70 p-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={memberWorkloadData}
-                    layout="vertical"
-                    margin={{ left: 0, right: 16 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis
-                      type="number"
-                      allowDecimals={false}
-                      tick={{ fontSize: 11 }}
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="label"
-                      width={72}
-                      tick={{ fontSize: 11 }}
-                    />
-                    <Tooltip
-                      formatter={(value) => [value ?? 0, "Open Issues"]}
-                      labelFormatter={(label) => `User: ${label}`}
-                    />
-                    <Bar
-                      dataKey="count"
-                      name="Open Issues"
-                      fill={chartColors.secondary}
-                      radius={[0, 4, 4, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
             )}
           </CardContent>
         </Card>

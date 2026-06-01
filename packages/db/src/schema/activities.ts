@@ -42,6 +42,12 @@ export const activities = pgTable(
     index("activities_issue_id_idx").on(t.issueId),
     index("activities_project_id_idx").on(t.projectId),
     index("activities_created_at_idx").on(t.createdAt),
+    // Compound indexes for cursor-based pagination (most common query patterns)
+    index("activities_issue_id_created_at_idx").on(t.issueId, t.createdAt),
+    index("activities_workspace_id_created_at_idx").on(
+      t.workspaceId,
+      t.createdAt,
+    ),
   ],
 );
 

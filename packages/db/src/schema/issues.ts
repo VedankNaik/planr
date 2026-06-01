@@ -73,6 +73,11 @@ export const issues = pgTable(
     index("issues_created_at_idx").on(t.createdAt),
     index("issues_workspace_id_created_at_idx").on(t.workspaceId, t.createdAt),
     index("issues_parent_id_idx").on(t.parentId),
+    // Indexes for common filter/sort patterns
+    index("issues_priority_idx").on(t.priority),
+    index("issues_due_date_idx").on(t.dueDate),
+    index("issues_updated_at_idx").on(t.updatedAt),
+    index("issues_project_id_state_id_idx").on(t.projectId, t.stateId),
     // GIN index on search_vector is created via manual migration 0007_gin_search_index.sql
     // Drizzle 0.45.x does not support .using("gin") on custom tsvector columns.
   ],

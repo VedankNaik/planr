@@ -28,6 +28,8 @@ export const comments = pgTable(
     index("comments_workspace_id_idx").on(t.workspaceId),
     index("comments_issue_id_idx").on(t.issueId),
     index("comments_user_id_idx").on(t.userId),
+    // Compound index for sorted comment listing (chronological per issue)
+    index("comments_issue_id_created_at_idx").on(t.issueId, t.createdAt),
   ],
 );
 

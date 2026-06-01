@@ -53,6 +53,11 @@ export const webhookDeliveries = pgTable(
   (t) => [
     index("webhook_deliveries_endpoint_id_idx").on(t.endpointId),
     index("webhook_deliveries_status_idx").on(t.status),
+    // Compound index for delivery history queries (recent deliveries per endpoint)
+    index("webhook_deliveries_endpoint_id_created_at_idx").on(
+      t.endpointId,
+      t.createdAt,
+    ),
   ],
 );
 

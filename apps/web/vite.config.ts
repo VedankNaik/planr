@@ -4,6 +4,7 @@ import tanstackRouter from "@tanstack/router-plugin/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
+import { visualizer } from "rollup-plugin-visualizer";
 import path from "path";
 
 // tanstackRouter MUST come before react() — it generates routeTree.gen.ts
@@ -55,6 +56,15 @@ export default defineConfig({
             name: process.env.GIT_SHA ?? process.env.npm_package_version,
           },
           telemetry: false,
+        })
+      : null,
+    // Bundle analysis: run `ANALYZE=true pnpm build` to generate stats.html
+    process.env.ANALYZE
+      ? visualizer({
+          open: true,
+          filename: "dist/stats.html",
+          gzipSize: true,
+          brotliSize: true,
         })
       : null,
   ].filter(Boolean),

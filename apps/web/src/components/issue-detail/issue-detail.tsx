@@ -9,7 +9,16 @@
 //
 // Auto-save: title and description debounce 1000ms then call api.issues.update.
 
-import { use, useCallback, useMemo, useState, useRef, useEffect } from "react";
+import {
+  use,
+  useCallback,
+  useMemo,
+  useState,
+  useRef,
+  useEffect,
+  lazy,
+  Suspense,
+} from "react";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
 import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
@@ -37,7 +46,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 
-import { RichTextEditor } from "./rich-text-editor";
+const RichTextEditor = lazy(() =>
+  import("./rich-text-editor").then((m) => ({ default: m.RichTextEditor })),
+);
 import { IssueMetadata } from "./issue-metadata";
 import { IssueSubtasks } from "./issue-subtasks";
 import { IssueComments } from "./issue-comments";
@@ -575,14 +586,18 @@ export function IssueDetail({
           <div className="space-y-1.5">
             <p className="text-xs text-muted-foreground">Description</p>
             {descContent !== null && (
-              <RichTextEditor
-                key={issueId} // remount when switching issues
-                content={descContent}
-                placeholder="Add a description… (supports @mentions, **bold**, `code`)"
-                mentionItems={mentionItems}
-                onChange={handleDescriptionChange}
-                className="min-h-30"
-              />
+              <Suspense
+                fallback={<Skeleton className="min-h-30 w-full rounded-md" />}
+              >
+                <RichTextEditor
+                  key={issueId} // remount when switching issues
+                  content={descContent}
+                  placeholder="Add a description… (supports @mentions, **bold**, `code`)"
+                  mentionItems={mentionItems}
+                  onChange={handleDescriptionChange}
+                  className="min-h-30"
+                />
+              </Suspense>
             )}
           </div>
 

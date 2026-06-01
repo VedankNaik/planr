@@ -41,6 +41,11 @@ export const notifications = pgTable(
     index("notifications_unread_idx")
       .on(t.recipientId)
       .where(sql`read_at IS NULL`),
+    // Compound index for sorted notification inbox (most recent first per user)
+    index("notifications_recipient_id_created_at_idx").on(
+      t.recipientId,
+      t.createdAt,
+    ),
   ],
 );
 

@@ -2,13 +2,15 @@
 // Displays existing comments (synced from TanStack DB) and a new-comment editor.
 // Comments support rich text via TipTap with @mentions of workspace members.
 
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { Pencil, Trash2, X, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RichTextEditor } from "./rich-text-editor";
+const RichTextEditor = lazy(() =>
+  import("./rich-text-editor").then((m) => ({ default: m.RichTextEditor })),
+);
 import type { CommentRow } from "@/lib/db";
 import type { MentionItem } from "./mention-list";
 import { api } from "@/lib/api-client";
@@ -148,11 +150,15 @@ function CommentItem({
         {isEditing ? (
           <div className="rounded-md border border-border bg-background">
             <div className="p-3">
-              <RichTextEditor
-                content={editContent}
-                mentionItems={mentionItems}
-                onChange={setEditContent}
-              />
+              <Suspense
+                fallback={<Skeleton className="h-20 w-full rounded-md" />}
+              >
+                <RichTextEditor
+                  content={editContent}
+                  mentionItems={mentionItems}
+                  onChange={setEditContent}
+                />
+              </Suspense>
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-border px-3 py-2">
               <Button
@@ -231,13 +237,15 @@ function NewCommentEditor({
   return (
     <div className="rounded-md border border-border bg-background focus-within:border-ring/60 transition-colors">
       <div className="p-3 min-h-20">
-        <RichTextEditor
-          key={key}
-          content=""
-          placeholder="Leave a comment… (@ to mention)"
-          mentionItems={mentionItems}
-          onChange={setContent}
-        />
+        <Suspense fallback={<Skeleton className="h-16 w-full rounded-md" />}>
+          <RichTextEditor
+            key={key}
+            content=""
+            placeholder="Leave a comment… (@ to mention)"
+            mentionItems={mentionItems}
+            onChange={setContent}
+          />
+        </Suspense>
       </div>
       <div
         className={cn(

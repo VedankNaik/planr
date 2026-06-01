@@ -57,6 +57,13 @@
       "when": 1779384598813,
       "tag": "0007_add_default_random_to_auth_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1780330782920,
+      "tag": "0008_add_performance_indexes",
+      "breakpoints": true
     }
   ]
 }
