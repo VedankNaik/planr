@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
+import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import {
   db,
   workspaces,
@@ -51,6 +52,8 @@ function serializeMember(m: WorkspaceMember): WorkspaceMemberDto {
 @Injectable()
 export class WorkspacesService {
   constructor(
+    @InjectPinoLogger(WorkspacesService.name)
+    private readonly logger: PinoLogger,
     private readonly auditLogService: AuditLogService,
     private readonly activityService: ActivityService,
     private readonly authService: AuthService,
@@ -260,18 +263,24 @@ export class WorkspacesService {
         .limit(1);
 
       const inviterName = actor?.name ?? "A teammate";
-      const inviteUrl = `${this.config.frontendUrl}/accept-invite?email=${encodeURIComponent(email)}&workspace=${slug}`;
+      const inviteUrl = `${this.config.frontendUrl}/accept-invite?email=${encodeURIComponent(email)}&workspace=${encodeURIComponent(slug)}`;
 
-      await this.emailQueue.add(QUEUE_NAMES.EMAIL, {
-        to: email,
-        subject: `You've been invited to ${workspace.name} on Planr`,
-        template: EMAIL_TEMPLATES.WORKSPACE_INVITE,
-        data: {
-          inviterName,
-          workspaceName: workspace.name,
-          inviteUrl,
-        },
-      } satisfies EmailJobPayload);
+      try {
+        await this.emailQueue.add("workspace-invite", {
+          to: email,
+          template: EMAIL_TEMPLATES.WORKSPACE_INVITE,
+          data: {
+            inviterName,
+            workspaceName: workspace.name,
+            inviteUrl,
+          },
+        } satisfies EmailJobPayload);
+      } catch (err) {
+        this.logger.error(
+          { err, email },
+          "Failed to queue workspace invite email",
+        );
+      }
 
       throw new NotFoundException("No user found with that email");
     }

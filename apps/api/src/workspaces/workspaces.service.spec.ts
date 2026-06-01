@@ -1,6 +1,7 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { getQueueToken } from "@nestjs/bullmq";
+import { getLoggerToken } from "nestjs-pino";
 import { WorkspacesService } from "./workspaces.service";
 import type { WorkspaceDto } from "./workspaces.service";
 import { AuditLogService } from "../common/services/audit-log.service";
@@ -78,6 +79,13 @@ function makeChain(rows: unknown) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+const mockLogger = {
+  info: jest.fn(),
+  error: jest.fn(),
+  warn: jest.fn(),
+  debug: jest.fn(),
+};
+
 const mockAuditLogService = {
   log: jest.fn().mockResolvedValue(undefined),
 };
@@ -121,6 +129,10 @@ describe("WorkspacesService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         WorkspacesService,
+        {
+          provide: getLoggerToken(WorkspacesService.name),
+          useValue: mockLogger,
+        },
         { provide: AuditLogService, useValue: mockAuditLogService },
         { provide: ActivityService, useValue: mockActivityService },
         { provide: AuthService, useValue: mockAuthService },
@@ -307,16 +319,35 @@ describe("WorkspacesService", () => {
       ).rejects.toThrow(NotFoundException);
 
       expect(mockEmailQueue.add).toHaveBeenCalledWith(
-        QUEUE_NAMES.EMAIL,
+        "workspace-invite",
         expect.objectContaining({
           to: "nobody@example.com",
           template: "workspace_invite",
           data: expect.objectContaining({
             inviterName: "Alice",
             workspaceName: "Acme",
+            inviteUrl: expect.stringContaining(
+              encodeURIComponent("nobody@example.com"),
+            ),
           }),
         }),
       );
+    });
+
+    it("when emailQueue.add throws, still throws NotFoundException", async () => {
+      const fakeWorkspace = { id: "ws-1", name: "Acme" };
+      const fakeActor = { name: "Alice" };
+
+      mockDb.select
+        .mockReturnValueOnce(makeChain([fakeWorkspace])) // workspace by slug
+        .mockReturnValueOnce(makeChain([])) // user not found
+        .mockReturnValueOnce(makeChain([fakeActor])); // actor lookup for invite email
+
+      mockEmailQueue.add.mockRejectedValueOnce(new Error("Redis down"));
+
+      await expect(
+        service.inviteMember("acme", "nobody@example.com", "member", "actor-1"),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it("throws ConflictException when member already exists", async () => {

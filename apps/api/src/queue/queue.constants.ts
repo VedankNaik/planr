@@ -19,7 +19,7 @@ export type WebhookJobPayload = {
 
 export type EmailJobPayload = {
   to: string;
-  subject: string;
+  subject?: string;
   template: string;
   data: Record<string, unknown>;
 };
