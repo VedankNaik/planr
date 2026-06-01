@@ -53,9 +53,9 @@ import {
 import { selectionActions, useSelectionStore } from "@/stores/selection.store";
 import type { FilterSearch } from "@/components/filters/filter-bar";
 import { cn } from "@/lib/utils";
-
 import { issueListColumns, PRIORITY_CONFIG } from "./issue-list-columns";
 import type { IssueTableMeta } from "./issue-list-columns";
+import { useWorkspaceMembers } from "@/hooks/use-workspace-members";
 
 // ─── Props ─────────────────────────────────────────────────────────────────────
 
@@ -102,6 +102,7 @@ interface GroupHeaderRowProps {
 }
 
 function GroupHeaderRow({ row, states }: GroupHeaderRowProps) {
+  const memberMap = row.table.options.meta?.issueListMeta.memberMap;
   const groupingValue = row.groupingValue as string | null;
   const groupingColumnId = row.groupingColumnId;
 
@@ -115,9 +116,14 @@ function GroupHeaderRow({ row, states }: GroupHeaderRowProps) {
       PRIORITY_CONFIG[groupingValue as IssueRow["priority"]]?.label ??
       "No priority";
   } else if (groupingColumnId === "assignee_id") {
-    label = groupingValue
-      ? `Assignee: ${groupingValue.slice(0, 8)}`
-      : "Unassigned";
+    if (groupingValue) {
+      const member = memberMap.get(groupingValue);
+      const displayName =
+        member?.name ?? member?.email ?? groupingValue.slice(0, 8);
+      label = displayName;
+    } else {
+      label = "Unassigned";
+    }
   }
 
   return (
@@ -158,6 +164,9 @@ export function IssueList({
 
   const workspaceId = workspaceState.activeOrganizationId;
   const userId = session?.user.id;
+
+  // ── Workspace member map (userId → name/email) ────────────────────────────
+  const memberMap = useWorkspaceMembers();
 
   // ── Project-scoped collections ────────────────────────────────────────────
   // Issues, issueLabels, and labels come from the workspace-scoped collections
@@ -332,6 +341,7 @@ export function IssueList({
       onToggleSelectAll: handleToggleSelectAll,
       allIds,
       getIssueLabels,
+      memberMap,
     }),
     [
       workspaceSlug,
@@ -344,6 +354,7 @@ export function IssueList({
       handleToggleSelectAll,
       allIds,
       getIssueLabels,
+      memberMap,
     ],
   );
 

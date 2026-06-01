@@ -40,6 +40,7 @@ import {
 import { useWorkspace } from "@/contexts/workspace-context";
 import { useSession } from "@/lib/auth-client";
 import { api } from "@/lib/api-client";
+import { useWorkspaceMembers } from "@/hooks/use-workspace-members";
 import { ROUTES } from "@/lib/routes";
 
 import { Button } from "@/components/ui/button";
@@ -183,6 +184,9 @@ export function IssueDetail({
   const workspaceId = workspaceState.activeOrganizationId;
   const currentUserId = session?.user.id ?? "";
 
+  // ── Workspace member map (userId → name/email for @mentions) ─────────────────
+  const memberMap = useWorkspaceMembers();
+
   // ── Project-scoped collections (states, cycles, modules) ─────────────────────
   const projectCollections = useMemo(() => {
     if (!workspaceId || !currentUserId) return null;
@@ -325,13 +329,15 @@ export function IssueDetail({
   );
 
   // Mention items for @mention in TipTap
+  // memberMap (from BA) carries the real name; fall back to email then truncated id
   const mentionItems = useMemo<MentionItem[]>(
     () =>
-      members.map((m) => ({
-        id: m.user_id,
-        label: m.user_id.slice(0, 8), // TODO: replace with real name from users table
-      })),
-    [members],
+      members.map((m) => {
+        const info = memberMap.get(m.user_id);
+        const label = info?.name ?? info?.email ?? m.user_id.slice(0, 8);
+        return { id: m.user_id, label };
+      }),
+    [members, memberMap],
   );
 
   // Default state for new issues (first state, usually Backlog)

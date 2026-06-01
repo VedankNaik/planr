@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/routes";
 import type { IssueRow, LabelRow, StateRow } from "@/lib/db";
+import type { WorkspaceMemberMap } from "@/hooks/use-workspace-members";
 
 // ─── Priority display config ──────────────────────────────────────────────────
 
@@ -64,6 +65,8 @@ export interface IssueTableMeta {
   onToggleSelectAll: (ids: string[]) => void;
   allIds: string[];
   getIssueLabels: (issueId: string) => LabelRow[];
+  /** userId → { name, email, image } — used to resolve assignee display names */
+  memberMap: WorkspaceMemberMap;
 }
 
 // Extend TanStack Table meta type
@@ -347,17 +350,23 @@ export const issueListColumns = [
       const assigneeId = info.getValue();
       if (!assigneeId)
         return <span className="text-xs text-muted-foreground">—</span>;
+      const meta = info.table.options.meta?.issueListMeta;
+      const member = meta?.memberMap.get(assigneeId);
+      const displayName =
+        member?.name ?? member?.email ?? assigneeId.slice(0, 8);
+      const avatarLetter = (member?.name ?? member?.email ?? assigneeId)
+        .slice(0, 1)
+        .toUpperCase();
       return (
         <div className="flex items-center gap-1.5">
           <div
             className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground"
-            title={`Assigned to ${assigneeId}`}
+            title={displayName}
           >
-            {assigneeId.slice(0, 1).toUpperCase()}
+            {avatarLetter}
           </div>
-          {/* TODO: resolve assignee display name from workspace members collection */}
           <span className="truncate text-xs text-muted-foreground">
-            {assigneeId.slice(0, 8)}
+            {displayName}
           </span>
         </div>
       );
