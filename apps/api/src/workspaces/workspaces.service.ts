@@ -3,6 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { InjectQueue } from "@nestjs/bullmq";
+import { Queue } from "bullmq";
 import {
   db,
   workspaces,
@@ -15,10 +17,13 @@ import { eq, and } from "drizzle-orm";
 import { AuditLogService } from "../common/services/audit-log.service";
 import { ActivityService } from "../common/services/activity.service";
 import { AuthService } from "../auth/auth.service";
+import { AppConfigService } from "../config/app-config.service";
 import type { CreateWorkspace, UpdateWorkspace } from "@planr/schemas";
 import { ActivityVerb } from "@planr/types";
 import { fromNodeHeaders } from "better-auth/node";
 import type { IncomingMessage } from "node:http";
+import { QUEUE_NAMES, type EmailJobPayload } from "../queue/queue.constants";
+import { EMAIL_TEMPLATES } from "../email/templates/index";
 
 // ── Serialised DTOs ───────────────────────────────────────────────────────────
 // Drizzle returns Date objects for timestamp columns.
@@ -49,6 +54,9 @@ export class WorkspacesService {
     private readonly auditLogService: AuditLogService,
     private readonly activityService: ActivityService,
     private readonly authService: AuthService,
+    private readonly config: AppConfigService,
+    @InjectQueue(QUEUE_NAMES.EMAIL)
+    private readonly emailQueue: Queue<EmailJobPayload>,
   ) {}
 
   async list(userId: string): Promise<WorkspaceDto[]> {
@@ -227,7 +235,7 @@ export class WorkspacesService {
     actorId: string,
   ): Promise<WorkspaceMemberDto> {
     const [workspace] = await db
-      .select({ id: workspaces.id })
+      .select({ id: workspaces.id, name: workspaces.name })
       .from(workspaces)
       .where(eq(workspaces.slug, slug))
       .limit(1);
@@ -244,7 +252,27 @@ export class WorkspacesService {
       .limit(1);
 
     if (!user) {
-      // TODO Task 19: send invite email
+      // Look up actor name for the invite email
+      const [actor] = await db
+        .select({ name: users.name })
+        .from(users)
+        .where(eq(users.id, actorId))
+        .limit(1);
+
+      const inviterName = actor?.name ?? "A teammate";
+      const inviteUrl = `${this.config.frontendUrl}/accept-invite?email=${encodeURIComponent(email)}&workspace=${slug}`;
+
+      await this.emailQueue.add(QUEUE_NAMES.EMAIL, {
+        to: email,
+        subject: `You've been invited to ${workspace.name} on Planr`,
+        template: EMAIL_TEMPLATES.WORKSPACE_INVITE,
+        data: {
+          inviterName,
+          workspaceName: workspace.name,
+          inviteUrl,
+        },
+      } satisfies EmailJobPayload);
+
       throw new NotFoundException("No user found with that email");
     }
 

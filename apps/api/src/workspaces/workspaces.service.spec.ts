@@ -1,10 +1,13 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConflictException, NotFoundException } from "@nestjs/common";
+import { getQueueToken } from "@nestjs/bullmq";
 import { WorkspacesService } from "./workspaces.service";
 import type { WorkspaceDto } from "./workspaces.service";
 import { AuditLogService } from "../common/services/audit-log.service";
 import { ActivityService } from "../common/services/activity.service";
 import { AuthService } from "../auth/auth.service";
+import { AppConfigService } from "../config/app-config.service";
+import { QUEUE_NAMES } from "../queue/queue.constants";
 
 // ── Mock @planr/db ────────────────────────────────────────────────────────────
 // jest.mock is hoisted before variable declarations, so we must NOT reference
@@ -91,6 +94,14 @@ const mockAuthService = {
   },
 };
 
+const mockAppConfigService = {
+  frontendUrl: "http://localhost:5173",
+};
+
+const mockEmailQueue = {
+  add: jest.fn().mockResolvedValue(undefined),
+};
+
 describe("WorkspacesService", () => {
   let service: WorkspacesService;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -105,6 +116,7 @@ describe("WorkspacesService", () => {
     // Re-attach the resolved mock value for log after clearAllMocks
     mockAuditLogService.log.mockResolvedValue(undefined);
     mockActivityService.record.mockResolvedValue(undefined);
+    mockEmailQueue.add.mockResolvedValue(undefined);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -112,6 +124,11 @@ describe("WorkspacesService", () => {
         { provide: AuditLogService, useValue: mockAuditLogService },
         { provide: ActivityService, useValue: mockActivityService },
         { provide: AuthService, useValue: mockAuthService },
+        { provide: AppConfigService, useValue: mockAppConfigService },
+        {
+          provide: getQueueToken(QUEUE_NAMES.EMAIL),
+          useValue: mockEmailQueue,
+        },
       ],
     }).compile();
 
@@ -277,15 +294,29 @@ describe("WorkspacesService", () => {
 
   describe("inviteMember", () => {
     it("throws NotFoundException when user email is not found", async () => {
-      const fakeWorkspace = { id: "ws-1" };
+      const fakeWorkspace = { id: "ws-1", name: "Acme" };
+      const fakeActor = { name: "Alice" };
 
       mockDb.select
         .mockReturnValueOnce(makeChain([fakeWorkspace])) // workspace by slug
-        .mockReturnValueOnce(makeChain([])); // user not found
+        .mockReturnValueOnce(makeChain([])) // user not found
+        .mockReturnValueOnce(makeChain([fakeActor])); // actor lookup for invite email
 
       await expect(
         service.inviteMember("acme", "nobody@example.com", "member", "actor-1"),
       ).rejects.toThrow(NotFoundException);
+
+      expect(mockEmailQueue.add).toHaveBeenCalledWith(
+        QUEUE_NAMES.EMAIL,
+        expect.objectContaining({
+          to: "nobody@example.com",
+          template: "workspace_invite",
+          data: expect.objectContaining({
+            inviterName: "Alice",
+            workspaceName: "Acme",
+          }),
+        }),
+      );
     });
 
     it("throws ConflictException when member already exists", async () => {

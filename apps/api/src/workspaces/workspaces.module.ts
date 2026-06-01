@@ -4,9 +4,10 @@ import { WorkspacesService } from "./workspaces.service";
 import { WorkspaceRoleGuard } from "./workspace-role.guard";
 import { AuthModule } from "../auth/auth.module";
 import { CommonModule } from "../common/common.module";
+import { QueueModule } from "../queue/queue.module";
 
 @Module({
-  imports: [AuthModule, CommonModule],
+  imports: [AuthModule, CommonModule, QueueModule],
   controllers: [WorkspacesController],
   providers: [WorkspacesService, WorkspaceRoleGuard],
 })
