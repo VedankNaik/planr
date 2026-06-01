@@ -9,3 +9,8 @@ coverage/
 
 # TipTap reference clones (skill requirement)
 .reference/
+
+# Playwright
+.auth/
+test-results/
+playwright-report/
