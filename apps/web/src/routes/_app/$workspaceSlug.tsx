@@ -7,10 +7,10 @@
 //   Tablet  (md-lg): aside auto-collapsed (icon-only) on first load
 //   Desktop (lg+): aside expanded
 //
-// TODO Task 24: add workspace guard — query API for slug, throw notFound() if
-//   absent or current user is not a member.
+// beforeLoad guard: fetches workspace by slug via ts-rest; redirects to "/"
+// if the workspace does not exist or the user is not a member.
 
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
   WorkspaceSidebar,
@@ -24,8 +24,21 @@ import { workspaceActions } from "@/stores/workspace.store";
 import { uiActions } from "@/stores/ui.store";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { api } from "@/lib/api-client";
+import { queryClient } from "@/providers/query-provider";
 
 export const Route = createFileRoute("/_app/$workspaceSlug")({
+  beforeLoad: async ({ params }) => {
+    const result = await api.workspaces.getBySlug.fetchQuery(
+      queryClient,
+      ["workspace", params.workspaceSlug],
+      { params: { slug: params.workspaceSlug } },
+    );
+    if (result.status !== 200) {
+      throw redirect({ to: "/" });
+    }
+    return { workspace: result.body };
+  },
   component: WorkspaceLayout,
 });
 
