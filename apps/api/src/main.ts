@@ -1,6 +1,5 @@
 import * as Sentry from "@sentry/nestjs";
 import { SentryGlobalFilter } from "@sentry/nestjs/setup";
-import { execSync } from "child_process";
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
 import helmet from "helmet";
@@ -18,24 +17,6 @@ if (sentryDsn) {
     tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
     release: process.env.GIT_SHA ?? process.env.npm_package_version,
   });
-}
-
-function killPort(port: number): void {
-  if (process.platform !== "win32") return;
-  try {
-    const out = execSync("netstat -ano").toString();
-    for (const line of out.split("\n")) {
-      if (line.includes(`:${port} `) && line.includes("LISTENING")) {
-        const pid = line.trim().split(/\s+/).pop();
-        if (pid && pid !== String(process.pid)) {
-          execSync(`taskkill /F /PID ${pid}`, { stdio: "ignore" });
-        }
-        return;
-      }
-    }
-  } catch {
-    // port already free
-  }
 }
 
 async function bootstrap() {
@@ -73,16 +54,6 @@ async function bootstrap() {
     setTimeout(() => process.exit(0), 3000).unref();
   });
 
-  try {
-    await app.listen(config.port);
-  } catch (err: any) {
-    if (err.code === "EADDRINUSE") {
-      killPort(config.port);
-      await new Promise((r) => setTimeout(r, 500));
-      await app.listen(config.port);
-    } else {
-      throw err;
-    }
-  }
+  await app.listen(config.port);
 }
 bootstrap();
