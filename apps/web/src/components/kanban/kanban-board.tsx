@@ -11,7 +11,7 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useLiveQuery } from "@tanstack/react-db";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -154,9 +154,13 @@ export function KanbanBoard({
   // ── Drag state ──────────────────────────────────────────────────────────────
   // activeId: the issue id being dragged (null when idle)
   // optimisticStateMap: overrides Electric-synced state_id during in-flight moves
+  // optimisticOrderMap: overrides Electric-synced per-column order during in-flight reorders
   const [activeId, setActiveId] = useState<string | null>(null);
   const [optimisticStateMap, setOptimisticStateMap] = useState<
     Record<string, string>
+  >({});
+  const [optimisticOrderMap, setOptimisticOrderMap] = useState<
+    Record<string, string[]>
   >({});
 
   const clearOptimistic = useCallback((issueId: string) => {
@@ -199,8 +203,20 @@ export function KanbanBoard({
         map[sid].push(issue);
       }
     });
+    // Sort each column by position (ascending), then apply optimistic reorder if set
+    sortedStates.forEach((s) => {
+      const optimisticOrder = optimisticOrderMap[s.id];
+      if (optimisticOrder) {
+        const byId = Object.fromEntries(map[s.id]!.map((i) => [i.id, i]));
+        map[s.id] = optimisticOrder
+          .map((id) => byId[id])
+          .filter((i): i is IssueRow => i !== undefined);
+      } else {
+        map[s.id]!.sort((a, b) => a.position - b.position);
+      }
+    });
     return map;
-  }, [projectIssues, sortedStates, optimisticStateMap]);
+  }, [projectIssues, sortedStates, optimisticStateMap, optimisticOrderMap]);
 
   const activeIssue = useMemo(
     () => (activeId ? projectIssues.find((i) => i.id === activeId) : null),
@@ -252,51 +268,120 @@ export function KanbanBoard({
     ({ active, over }: DragEndEvent) => {
       setActiveId(null);
 
+      if (!over) {
+        clearOptimistic(active.id as string);
+        return;
+      }
+
       const activeIssueId = active.id as string;
+      const overId = over.id as string;
       const originalStateId = projectIssues.find(
         (i) => i.id === activeIssueId,
       )?.state_id;
       const newStateId = optimisticStateMap[activeIssueId];
 
-      // No column change or cancelled drag
-      if (!over || !newStateId || newStateId === originalStateId) {
+      // ── Cross-column move ──────────────────────────────────────────────────
+      if (newStateId && newStateId !== originalStateId) {
+        updateIssue(
+          {
+            params: { workspaceSlug, projectId, issueId: activeIssueId },
+            body: { stateId: newStateId },
+          },
+          {
+            onSuccess: () => {
+              clearOptimistic(activeIssueId);
+              toast.success("Status updated.");
+            },
+            onError: () => {
+              clearOptimistic(activeIssueId);
+              toast.error("Failed to update issue status. Please try again.");
+            },
+          },
+        );
+        return;
+      }
+
+      // ── Within-column reorder ──────────────────────────────────────────────
+      const stateId = originalStateId ?? effectiveStateId(activeIssueId);
+      if (!stateId) {
         clearOptimistic(activeIssueId);
         return;
       }
 
-      // Commit the state change via API
+      const columnIssues = issuesByState[stateId] ?? [];
+      const activeIndex = columnIssues.findIndex((i) => i.id === activeIssueId);
+      const overIndex = columnIssues.findIndex((i) => i.id === overId);
+
+      // overId may be the column container itself — nothing to reorder
+      if (activeIndex === -1 || overIndex === -1 || activeIndex === overIndex) {
+        clearOptimistic(activeIssueId);
+        return;
+      }
+
+      const reordered = arrayMove(columnIssues, activeIndex, overIndex);
+
+      // Apply optimistic order immediately
+      setOptimisticOrderMap((prev) => ({
+        ...prev,
+        [stateId]: reordered.map((i) => i.id),
+      }));
+
+      // Persist new position for the moved issue (index * 1000 leaves gaps for
+      // future inserts without requiring a full-column rewrite)
+      const newPosition = overIndex * 1000;
       updateIssue(
         {
           params: { workspaceSlug, projectId, issueId: activeIssueId },
-          body: { stateId: newStateId },
+          body: { position: newPosition },
         },
         {
           onSuccess: () => {
-            // Electric will propagate the authoritative update; clear override
-            clearOptimistic(activeIssueId);
-            toast.success("Status updated.");
+            // Electric streams the authoritative position; clear optimistic order
+            setOptimisticOrderMap((prev) => {
+              const next = { ...prev };
+              delete next[stateId];
+              return next;
+            });
           },
           onError: () => {
-            clearOptimistic(activeIssueId);
-            toast.error("Failed to update issue status. Please try again.");
+            // Roll back optimistic order on failure
+            setOptimisticOrderMap((prev) => {
+              const next = { ...prev };
+              delete next[stateId];
+              return next;
+            });
+            toast.error("Failed to reorder issue. Please try again.");
           },
         },
       );
+
+      clearOptimistic(activeIssueId);
     },
     [
       projectIssues,
       optimisticStateMap,
+      issuesByState,
       updateIssue,
       workspaceSlug,
       projectId,
       clearOptimistic,
+      effectiveStateId,
     ],
   );
 
   const handleDragCancel = useCallback(() => {
-    if (activeId) clearOptimistic(activeId);
+    if (activeId) {
+      clearOptimistic(activeId);
+      setOptimisticOrderMap((prev) => {
+        const stateId = effectiveStateId(activeId);
+        if (!stateId) return prev;
+        const next = { ...prev };
+        delete next[stateId];
+        return next;
+      });
+    }
     setActiveId(null);
-  }, [activeId, clearOptimistic]);
+  }, [activeId, clearOptimistic, effectiveStateId]);
 
   // ── Render ────────────────────────────────────────────────────────────────────
 

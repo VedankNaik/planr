@@ -45,6 +45,7 @@ export type IssueDto = {
   assigneeId: string | null;
   createdBy: string;
   parentId: string | null;
+  position: number;
   dueDate: string | null;
   completedAt: string | null;
   estimatePoints: number | null;
@@ -85,6 +86,7 @@ export function serializeIssue(i: Issue): IssueDto {
     assigneeId: i.assigneeId ?? null,
     createdBy: i.createdBy,
     parentId: i.parentId ?? null,
+    position: i.position,
     dueDate: i.dueDate ? i.dueDate.toISOString() : null,
     completedAt: i.completedAt ? i.completedAt.toISOString() : null,
     estimatePoints: i.estimate ?? null,
@@ -330,15 +332,13 @@ export class IssuesService {
       const i = created!;
 
       if (body.labelIds && body.labelIds.length > 0) {
-        await tx
-          .insert(issueLabels)
-          .values(
-            body.labelIds.map((labelId) => ({
-              workspaceId: workspace.id,
-              issueId: i.id,
-              labelId,
-            })),
-          );
+        await tx.insert(issueLabels).values(
+          body.labelIds.map((labelId) => ({
+            workspaceId: workspace.id,
+            issueId: i.id,
+            labelId,
+          })),
+        );
       }
 
       await this.activityService.record(tx, {
@@ -407,6 +407,7 @@ export class IssuesService {
         updateSet["dueDate"] = body.dueDate ? new Date(body.dueDate) : null;
       if (body.estimatePoints !== undefined)
         updateSet["estimate"] = body.estimatePoints;
+      if (body.position !== undefined) updateSet["position"] = body.position;
 
       const [updated] = await tx
         .update(issues)
@@ -427,15 +428,13 @@ export class IssuesService {
       if (body.labelIds !== undefined) {
         await tx.delete(issueLabels).where(eq(issueLabels.issueId, issueId));
         if (body.labelIds.length > 0) {
-          await tx
-            .insert(issueLabels)
-            .values(
-              body.labelIds.map((labelId) => ({
-                workspaceId: workspace.id,
-                issueId,
-                labelId,
-              })),
-            );
+          await tx.insert(issueLabels).values(
+            body.labelIds.map((labelId) => ({
+              workspaceId: workspace.id,
+              issueId,
+              labelId,
+            })),
+          );
         }
       }
 

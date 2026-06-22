@@ -48,6 +48,7 @@ export interface IssueRow extends Row {
   state_id: string | null;
   priority: "urgent" | "high" | "medium" | "low" | "none";
   assignee_id: string | null;
+  position: number;
   due_date: string | null;
   estimate: number | null;
   completed_at: string | null;
