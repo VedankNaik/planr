@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nestjs";
 import { SentryGlobalFilter } from "@sentry/nestjs/setup";
 import { NestFactory } from "@nestjs/core";
+import { HttpAdapterHost } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
 import helmet from "helmet";
 import { AppModule } from "./app.module";
@@ -24,8 +25,14 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
 
-  // Capture all unhandled exceptions and report them to Sentry
-  app.useGlobalFilters(new SentryGlobalFilter());
+  // Capture all unhandled exceptions and report them to Sentry.
+  // Must pass httpAdapter explicitly — SentryGlobalFilter extends NestJS's
+  // BaseExceptionFilter which needs applicationRef to call isHeadersSent/reply.
+  // When instantiated with `new` outside DI, @Inject() decorators don't run,
+  // so httpAdapterHost is never populated and applicationRef stays undefined,
+  // causing "Cannot read properties of undefined (reading 'isHeadersSent')".
+  const { httpAdapter } = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new SentryGlobalFilter(httpAdapter));
 
   const config = app.get(AppConfigService);
 
