@@ -26,8 +26,8 @@ import { OfflineBanner } from "../components/offline-banner";
 
 export interface RouterContext {
   auth: {
-    // null = unauthenticated, AuthSession = authenticated
-    session: AuthSession | null;
+    // undefined = session fetch in-flight, null = unauthenticated, AuthSession = authenticated
+    session: AuthSession | null | undefined;
   };
 }
 

@@ -22,18 +22,21 @@ import { electricCollectionOptions } from "@tanstack/electric-db-collection";
 import type { Row } from "@electric-sql/client";
 
 // ─── Auth-aware fetch client ──────────────────────────────────────────────────
-// The shape proxy sits at a different origin in dev (port 3000 vs 5173).
-// Including credentials sends the httpOnly session cookie cross-origin.
+// In dev the Vite proxy forwards /sync/* → http://localhost:3000/sync/* (same
+// origin, no CORS). In prod VITE_SYNC_URL is set to the backend origin so the
+// requests still include credentials cross-origin.
 
 const authFetch: typeof fetch = (input, init) =>
   fetch(input, { ...init, credentials: "include" });
 
 // ─── Shape URL helper ─────────────────────────────────────────────────────────
-
-const API_URL = import.meta.env.VITE_API_URL;
-
+// Electric SDK requires an absolute URL — relative paths fail with `new URL()`.
+// In dev: VITE_SYNC_URL is empty, so fall back to window.location.origin
+// (http://localhost:5173). Vite proxy then forwards /sync/* → localhost:3000.
+// In prod: VITE_SYNC_URL is set to the backend origin (e.g. https://api.planr.app).
 function shapeUrl(shape: string): string {
-  return `${API_URL}/sync/shapes/${shape}`;
+  const base = import.meta.env.VITE_SYNC_URL || window.location.origin;
+  return `${base}/sync/shapes/${shape}`;
 }
 
 // ─── Row types (Postgres snake_case column names as returned by Electric) ─────

@@ -638,7 +638,7 @@ function SidebarHeader({
           {workspaces.map((ws: Workspace) => (
             <DropdownMenuItem
               key={ws.id}
-              onSelect={() => void handleSwitchWorkspace(ws)}
+              onClick={() => void handleSwitchWorkspace(ws)}
               className="gap-2"
             >
               <span className="flex size-5 shrink-0 items-center justify-center rounded bg-primary text-[10px] font-bold text-primary-foreground">
@@ -652,7 +652,7 @@ function SidebarHeader({
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onSelect={() => void router.navigate({ to: ROUTES.onboarding })}
+            onClick={() => void router.navigate({ to: ROUTES.onboarding })}
             className="gap-2"
           >
             <Plus className="size-4" />
@@ -765,7 +765,7 @@ function UserMenu({ workspaceSlug, collapsed }: UserMenuProps) {
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onSelect={() =>
+            onClick={() =>
               void router.navigate({
                 to: ROUTES.settings,
                 params: { workspaceSlug },
@@ -778,7 +778,7 @@ function UserMenu({ workspaceSlug, collapsed }: UserMenuProps) {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onSelect={() => void handleSignOut()}
+            onClick={() => void handleSignOut()}
             className="gap-2"
             variant="destructive"
           >
