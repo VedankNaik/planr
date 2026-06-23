@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IssueRow, ActivityRow, WorkspaceMemberRow } from "@/lib/db";
+import { useWorkspaceMembers } from "@/hooks/use-workspace-members";
 
 const DashboardChartsSection = lazy(() =>
   import("@/components/dashboard/dashboard-charts").then((m) => ({
@@ -140,6 +141,7 @@ function DashboardPage() {
   const dbCtx = use(DatabaseContext);
   const { data: session } = useSession();
   const chartColors = useChartColors();
+  const memberMap = useWorkspaceMembers();
   const currentUserId = session?.user?.id;
 
   // ── Live data ────────────────────────────────────────────────────────────────
@@ -292,13 +294,12 @@ function DashboardPage() {
     return Array.from(counts.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8)
-      .map(([userId, count]) => ({
-        userId,
-        // Show truncated user ID as label since we don't have profiles here
-        label: userId.slice(0, 8) + "…",
-        count,
-      }));
-  }, [issues]);
+      .map(([userId, count]) => {
+        const info = memberMap.get(userId);
+        const label = info?.name ?? info?.email ?? userId.slice(0, 8) + "…";
+        return { userId, label, count };
+      });
+  }, [issues, memberMap]);
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (

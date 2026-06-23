@@ -661,6 +661,7 @@ export function IssueDetail({
             issue={issue}
             states={states}
             members={members}
+            memberMap={memberMap}
             labels={projectLabels}
             issueLabels={issueLabels}
             cycles={cycles}

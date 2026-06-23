@@ -30,6 +30,7 @@ import type {
   CycleRow,
   ProjectModuleRow,
 } from "@/lib/db";
+import type { WorkspaceMemberMap } from "@/hooks/use-workspace-members";
 import {
   PRIORITY_CONFIG,
   PRIORITY_ORDER,
@@ -50,6 +51,7 @@ interface IssueMetadataProps {
   issue: IssueRow;
   states: StateRow[];
   members: WorkspaceMemberRow[];
+  memberMap: WorkspaceMemberMap;
   labels: LabelRow[];
   issueLabels: string[]; // label_ids for this issue
   cycles: CycleRow[];
@@ -84,6 +86,7 @@ export function IssueMetadata({
   issue,
   states,
   members,
+  memberMap,
   labels,
   issueLabels,
   cycles,
@@ -94,6 +97,10 @@ export function IssueMetadata({
 }: IssueMetadataProps) {
   const currentState = states.find((s) => s.id === issue.state_id);
   const currentAssignee = members.find((m) => m.user_id === issue.assignee_id);
+  const getMemberLabel = (userId: string) => {
+    const info = memberMap.get(userId);
+    return info?.name ?? info?.email ?? userId.slice(0, 8) + "…";
+  };
   const currentPriority =
     PRIORITY_CONFIG[issue.priority] ?? PRIORITY_CONFIG.none;
   const assignedLabels = labels.filter((l) => issueLabels.includes(l.id));
@@ -185,10 +192,10 @@ export function IssueMetadata({
             {currentAssignee ? (
               <>
                 <span className="flex size-5 items-center justify-center rounded-full bg-muted text-[10px] font-medium uppercase shrink-0">
-                  {currentAssignee.user_id.charAt(0)}
+                  {getMemberLabel(currentAssignee.user_id).charAt(0)}
                 </span>
                 <span className="truncate">
-                  {currentAssignee.user_id.slice(0, 8)}…
+                  {getMemberLabel(currentAssignee.user_id)}
                 </span>
               </>
             ) : (
@@ -210,9 +217,9 @@ export function IssueMetadata({
                 className="gap-2"
               >
                 <span className="flex size-5 items-center justify-center rounded-full bg-muted text-[10px] font-medium uppercase shrink-0">
-                  {m.user_id.charAt(0)}
+                  {getMemberLabel(m.user_id).charAt(0)}
                 </span>
-                <span className="truncate">{m.user_id.slice(0, 8)}…</span>
+                <span className="truncate">{getMemberLabel(m.user_id)}</span>
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
