@@ -81,6 +81,12 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (reqPath) => reqPath.replace(/^\/api/, ""),
       },
+      // Route Electric sync shapes through Vite proxy so all shape requests are
+      // same-origin — no CORS preflight, session cookie always sent correctly.
+      "/sync": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
     },
   },
   test: {

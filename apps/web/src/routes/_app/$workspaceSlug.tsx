@@ -26,6 +26,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { api } from "@/lib/api-client";
 import { queryClient } from "@/providers/query-provider";
+import { useWorkspace } from "@/contexts/workspace-context";
 
 export const Route = createFileRoute("/_app/$workspaceSlug")({
   beforeLoad: async ({ params }) => {
@@ -37,6 +38,10 @@ export const Route = createFileRoute("/_app/$workspaceSlug")({
     if (result.status !== 200) {
       throw redirect({ to: "/" });
     }
+    // Set synchronously in the store before any component renders so
+    // DatabaseBridge has workspaceId on the very first render — no useEffect
+    // async gap where collections would be null and dashboard shows 0.
+    workspaceActions.setActiveWorkspaceId(result.body.id);
     return { workspace: result.body };
   },
   component: WorkspaceLayout,
@@ -44,7 +49,14 @@ export const Route = createFileRoute("/_app/$workspaceSlug")({
 
 function WorkspaceLayout() {
   const { workspaceSlug } = Route.useParams();
+  const { workspace } = Route.useRouteContext();
+  const { actions: wsActions } = useWorkspace();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Keep the BA activeOrganizationId in sync (used by server-side auth checks).
+  useEffect(() => {
+    wsActions.setActiveWorkspace(workspace.id);
+  }, [workspace.id, wsActions]);
 
   // Persist slug for instant redirect on next load
   useEffect(() => {

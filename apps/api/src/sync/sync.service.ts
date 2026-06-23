@@ -101,7 +101,7 @@ export class SyncService {
       }
     }
 
-    this.logger.debug(
+    this.logger.info(
       { table, electricUrl: url.toString() },
       "proxying electric shape",
     );
@@ -110,13 +110,44 @@ export class SyncService {
 
     res.status(upstream.status);
 
+    // Headers we must NOT forward from Electric's response:
+    //   content-encoding — Node fetch decodes the body; re-sending the header
+    //     would tell the client to decode again and corrupt the data.
+    //   access-control-* — Electric returns ACAO: * which overwrites the
+    //     NestJS CORS middleware header (ACAO: http://localhost:5173). Browsers
+    //     reject credentials:include responses when ACAO is *, causing CORS errors.
+    //     We replace access-control-expose-headers with an explicit list of the
+    //     electric-* headers the client SDK needs to read (see below).
+    const SKIP_UPSTREAM_HEADERS = new Set([
+      "content-encoding",
+      "access-control-allow-origin",
+      "access-control-allow-credentials",
+      "access-control-allow-methods",
+      "access-control-allow-headers",
+      "access-control-expose-headers",
+    ]);
+
     for (const [key, value] of upstream.headers.entries()) {
-      // Skip content-encoding — Node fetch decodes the body; re-sending the
-      // header would tell the client to decode again and corrupt the data.
-      if (key.toLowerCase() !== "content-encoding") {
+      if (!SKIP_UPSTREAM_HEADERS.has(key.toLowerCase())) {
         res.setHeader(key, value);
       }
     }
+
+    // Electric sends `access-control-expose-headers: *` which we block above
+    // (wildcards are rejected by browsers on credentialed requests). Instead
+    // enumerate the Electric headers the client SDK needs to read.
+    res.setHeader(
+      "Access-Control-Expose-Headers",
+      [
+        "electric-offset",
+        "electric-handle",
+        "electric-schema",
+        "electric-cursor",
+        "electric-chunk-last-offset",
+        "electric-up-to-date",
+        "electric-global-last-seen-lsn",
+      ].join(", "),
+    );
 
     if (!upstream.body) {
       res.end();

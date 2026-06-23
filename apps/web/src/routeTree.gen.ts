@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignOutRouteImport } from './routes/sign-out'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
@@ -38,6 +39,11 @@ import { Route as AppWorkspaceSlugProjectsProjectIdModulesModuleIdRouteImport } 
 import { Route as AppWorkspaceSlugProjectsProjectIdIssuesIssueIdRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId/issues/$issueId'
 import { Route as AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRouteImport } from './routes/_app/$workspaceSlug/projects/$projectId/cycles/$cycleId'
 
+const SignOutRoute = SignOutRouteImport.update({
+  id: '/sign-out',
+  path: '/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
@@ -196,6 +202,7 @@ const AppWorkspaceSlugProjectsProjectIdCyclesCycleIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/sign-out': typeof SignOutRoute
   '/$workspaceSlug': typeof AppWorkspaceSlugRouteWithChildren
   '/onboarding': typeof AppOnboardingRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/sign-out': typeof SignOutRoute
   '/onboarding': typeof AppOnboardingRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
+  '/sign-out': typeof SignOutRoute
   '/_app/$workspaceSlug': typeof AppWorkspaceSlugRouteWithChildren
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_auth/accept-invite': typeof AuthAcceptInviteRoute
@@ -281,6 +290,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/sign-out'
     | '/$workspaceSlug'
     | '/onboarding'
     | '/accept-invite'
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/sign-out'
     | '/onboarding'
     | '/accept-invite'
     | '/forgot-password'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_auth'
+    | '/sign-out'
     | '/_app/$workspaceSlug'
     | '/_app/onboarding'
     | '/_auth/accept-invite'
@@ -365,10 +377,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  SignOutRoute: typeof SignOutRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sign-out': {
+      id: '/sign-out'
+      path: '/sign-out'
+      fullPath: '/sign-out'
+      preLoaderRoute: typeof SignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -692,6 +712,7 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  SignOutRoute: SignOutRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

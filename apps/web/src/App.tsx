@@ -17,24 +17,26 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { router } from "./router";
 import { authClient, useSession } from "./lib/auth-client";
 import type { AuthSession } from "./lib/auth-client";
-import { WorkspaceProvider, useWorkspace } from "./contexts/workspace-context";
+import { WorkspaceProvider } from "./contexts/workspace-context";
 import { DatabaseProvider } from "./providers/database-provider";
+import { useWorkspaceStore } from "./stores/workspace.store";
 import { QueryProvider } from "./providers/query-provider";
 import { ThemeProvider } from "./providers/theme-provider";
 
-// Bridge: reads workspaceId from WorkspaceContext and feeds it to DatabaseProvider.
-// Must be a child of WorkspaceProvider so the context is available.
+// Bridge: reads workspaceId from TanStack Store and feeds it to DatabaseProvider.
+// The store is updated synchronously when the workspace route mounts — no BA
+// session round-trip needed — so Electric collections start immediately.
 function DatabaseBridge({ children }: { children: ReactNode }) {
-  const { state } = useWorkspace();
+  const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   return (
-    <DatabaseProvider workspaceId={state.activeOrganizationId}>
+    <DatabaseProvider workspaceId={activeWorkspaceId}>
       {children}
     </DatabaseProvider>
   );
 }
 
 export default function App() {
-  const { data: session } = useSession();
+  const { data: session, isPending: sessionPending } = useSession();
 
   return (
     <Sentry.ErrorBoundary
@@ -74,7 +76,12 @@ export default function App() {
                     router={router}
                     context={{
                       auth: {
-                        session: (session as AuthSession | null) ?? null,
+                        // undefined while BA fetches the session on first load.
+                        // _app beforeLoad only redirects on explicit null (unauthenticated),
+                        // so guards don't fire prematurely during load or sign-out refetch.
+                        session: sessionPending
+                          ? undefined
+                          : ((session as AuthSession | null) ?? null),
                       },
                     }}
                   />

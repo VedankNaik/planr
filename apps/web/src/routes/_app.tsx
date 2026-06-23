@@ -6,7 +6,9 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app")({
   beforeLoad: ({ context, location }) => {
-    if (!context.auth.session) {
+    // undefined = session still loading — don't redirect yet.
+    // null = confirmed unauthenticated — redirect to login.
+    if (context.auth.session === null) {
       throw redirect({
         to: "/login",
         search: { redirect: location.href },

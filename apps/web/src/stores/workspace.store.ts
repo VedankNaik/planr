@@ -19,12 +19,16 @@ interface WorkspaceUiState {
   // Last visited workspace slug — persisted so the app can redirect immediately
   // on load before the BA session round-trip completes.
   lastWorkspaceSlug: string | null;
+  // Active workspace ID — set synchronously when a workspace route mounts so
+  // DatabaseProvider has it immediately without waiting for BA session re-fetch.
+  activeWorkspaceId: string | null;
 }
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 
 export const workspaceStore = new Store<WorkspaceUiState>({
   lastWorkspaceSlug: readPersistedSlug(),
+  activeWorkspaceId: null,
 });
 
 // Persist every change to localStorage
@@ -54,4 +58,6 @@ export function useWorkspaceStore<T>(
 export const workspaceActions = {
   setLastWorkspaceSlug: (slug: string | null) =>
     workspaceStore.setState((s) => ({ ...s, lastWorkspaceSlug: slug })),
+  setActiveWorkspaceId: (id: string | null) =>
+    workspaceStore.setState((s) => ({ ...s, activeWorkspaceId: id })),
 };
