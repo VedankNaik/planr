@@ -8,6 +8,7 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
+    "db:seed": "pnpm --filter @planr/db db:seed",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
     "rename": "node scripts/rename.mjs",
     "prepare": "husky"
