@@ -64,30 +64,30 @@ function futureDate(daysFromNow: number): Date {
 
 // ─── Seed Data Definitions ────────────────────────────────────────────────────
 
-const WORKSPACE_ID = "11111111-0000-0000-0000-000000000001";
+const WORKSPACE_ID = "11111111-0000-4000-8000-000000000001";
 const WORKSPACE_SLUG = "acme-corp";
 
 const USERS = [
   {
-    id: "22222222-0000-0000-0000-000000000001",
+    id: "22222222-0000-4000-8000-000000000001",
     name: "Alex Rivera",
     email: "alex@acme.dev",
     role: "owner" as const,
   },
   {
-    id: "22222222-0000-0000-0000-000000000002",
+    id: "22222222-0000-4000-8000-000000000002",
     name: "Jordan Lee",
     email: "jordan@acme.dev",
     role: "admin" as const,
   },
   {
-    id: "22222222-0000-0000-0000-000000000003",
+    id: "22222222-0000-4000-8000-000000000003",
     name: "Morgan Chen",
     email: "morgan@acme.dev",
     role: "member" as const,
   },
   {
-    id: "22222222-0000-0000-0000-000000000004",
+    id: "22222222-0000-4000-8000-000000000004",
     name: "Casey Park",
     email: "casey@acme.dev",
     role: "member" as const,
@@ -98,13 +98,13 @@ const [ALEX, JORDAN, MORGAN, CASEY] = USERS;
 
 const PROJECTS = [
   {
-    id: "33333333-0000-0000-0000-000000000001",
+    id: "33333333-0000-4000-8000-000000000001",
     name: "Web Application",
     identifier: "WEB",
     description: "Customer-facing React frontend for the Planr platform.",
   },
   {
-    id: "33333333-0000-0000-0000-000000000002",
+    id: "33333333-0000-4000-8000-000000000002",
     name: "Backend API",
     identifier: "API",
     description: "NestJS backend — REST API, auth, and background jobs.",
@@ -165,7 +165,12 @@ async function seed() {
   console.log("Creating users...");
   const passwordHash = await hashPassword("planr1234");
 
-  await db.delete(workspaces); // cascades to everything via FK
+  await db.delete(workspaces); // cascades workspace-domain tables via FK
+  // BA tables are not linked to workspaces via FK — delete explicitly in FK order
+  await db.delete(organizationMembers);
+  await db.delete(organizations);
+  await db.delete(accounts);
+  await db.delete(users);
 
   for (const u of USERS) {
     await db
