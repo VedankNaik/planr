@@ -15,11 +15,7 @@
 // their own layouts.
 
 import * as Sentry from "@sentry/react";
-import {
-  createRootRouteWithContext,
-  Outlet,
-  useRouterState,
-} from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { AuthSession } from "../lib/auth-client";
 import { OfflineBanner } from "../components/offline-banner";
@@ -32,12 +28,9 @@ export interface RouterContext {
 }
 
 function RootComponent() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <>
-      <div key={pathname} className="animate-fade-in contents">
-        <Outlet />
-      </div>
+      <Outlet />
       <OfflineBanner />
     </>
   );

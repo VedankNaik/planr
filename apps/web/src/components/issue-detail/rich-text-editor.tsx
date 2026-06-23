@@ -61,7 +61,7 @@ export function RichTextEditor({
   onChange,
 }: RichTextEditorProps) {
   // Stable id for this editor instance — state (not a ref) to satisfy React 19
-  const [editorId] = useState(crypto.randomUUID);
+  const [editorId] = useState(() => crypto.randomUUID());
 
   // Sync latest mentionItems into the module-level store after each render
   useLayoutEffect(() => {

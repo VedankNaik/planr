@@ -30,10 +30,15 @@ import { useWorkspace } from "@/contexts/workspace-context";
 
 export const Route = createFileRoute("/_app/$workspaceSlug")({
   beforeLoad: async ({ params }) => {
+    // staleTime: 5 min — avoids a redundant network round-trip on every child
+    // route navigation (board → issue, issue → board, etc.).  The workspace
+    // data is stable; re-fetching on each click was the root cause of
+    // "Page failed to load" when the API returned any non-2xx response.
     const result = await api.workspaces.getBySlug.fetchQuery(
       queryClient,
       ["workspace", params.workspaceSlug],
       { params: { slug: params.workspaceSlug } },
+      { staleTime: 5 * 60 * 1000 },
     );
     if (result.status !== 200) {
       throw redirect({ to: "/" });

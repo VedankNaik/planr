@@ -11,23 +11,31 @@ import { queryClient } from "@/providers/query-provider";
 export const Route = createFileRoute(
   "/_app/$workspaceSlug/projects/$projectId",
 )({
+  // Don't re-run the loader on every child-route navigation — data fetched once
+  // per project stays valid for 5 minutes in the QueryClient cache.
+  staleTime: 5 * 60 * 1000,
   loader: async ({ params }) => {
     const { workspaceSlug, projectId } = params;
-
+    const FIVE_MIN = 5 * 60 * 1000;
     const [projectResult] = await Promise.all([
-      api.projects.get.fetchQuery(queryClient, ["project", projectId], {
-        params: { workspaceSlug, projectId },
-      }),
+      api.projects.get.fetchQuery(
+        queryClient,
+        ["project", projectId],
+        { params: { workspaceSlug, projectId } },
+        { staleTime: FIVE_MIN },
+      ),
       // Prefetch states and members in parallel — cached for child routes
       api.projects.listStates.fetchQuery(
         queryClient,
         ["project-states", projectId],
         { params: { workspaceSlug, projectId } },
+        { staleTime: FIVE_MIN },
       ),
       api.projects.listMembers.fetchQuery(
         queryClient,
         ["project-members", projectId],
         { params: { workspaceSlug, projectId } },
+        { staleTime: FIVE_MIN },
       ),
     ]);
 
