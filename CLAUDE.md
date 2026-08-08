@@ -364,3 +364,19 @@ Security headers are added by `helmet()` in `main.ts` (CSP, HSTS, X-Frame-Option
 - Do not create `packages/schemas` or `packages/contracts` until Tasks 4 and 5 respectively
 - Do not add repository pattern on top of Drizzle — services use the DB client directly
 - Do not use WebSockets manually for real-time — Electric handles sync
+
+---
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues (`VedankNaik/app-name`), accessed via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default label vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout: one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.

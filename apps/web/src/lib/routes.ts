@@ -24,7 +24,10 @@ export const ROUTES = {
 
   // Projects
   projects: "/$workspaceSlug/projects",
-  project: "/$workspaceSlug/projects/$projectId",
+  // Trailing slash targets the index child route ($projectId/index.tsx) directly,
+  // avoiding a TanStack Router dev-mode round-trip warning caused by pointing
+  // "to" at the layout route when the URL actually resolves to the index.
+  project: "/$workspaceSlug/projects/$projectId/",
   projectList: "/$workspaceSlug/projects/$projectId/list",
   projectSettings: "/$workspaceSlug/projects/$projectId/settings",
   issueDetail: "/$workspaceSlug/projects/$projectId/issues/$issueId",
